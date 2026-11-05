@@ -1,0 +1,500 @@
+.authSection {
+  width: 100%;
+  min-height: calc(100vh - 200px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 80px 40px;
+  background: #ffffff;
+}
+
+.authContainer {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* =========================
+   HEADING
+========================= */
+
+.heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.heading h1 {
+  margin: 0 0 12px;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  letter-spacing: -0.5px;
+}
+
+.heading p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #6a6a6a;
+}
+
+/* =========================
+   FORM
+========================= */
+
+.authForm {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* =========================
+   NAME ROW
+========================= */
+
+.nameRow {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* =========================
+   INPUT GROUP
+========================= */
+
+.inputGroup {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.inputGroup label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #222222;
+}
+
+/* =========================
+   LABEL ROW
+========================= */
+
+.labelRow {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.forgotPassword {
+  border: none;
+  padding: 0.6rem 0;
+  background: transparent;
+  color: var(--color-brand-deep);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.forgotPassword:hover {
+  color: var(--color-brand-deeper);
+  text-decoration: underline;
+}
+
+/* =========================
+   INPUT WRAPPER
+========================= */
+
+.inputWrapper {
+  width: 100%;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 15px;
+  border: 1px solid #d9d9d9;
+  background: #ffffff;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.inputWrapper:focus-within {
+  border-color: var(--color-text-primary);
+  box-shadow: 0 0 0 1px var(--color-text-primary);
+}
+
+.inputWrapper svg {
+  flex-shrink: 0;
+  color: #777777;
+}
+
+.inputWrapper input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 14px;
+}
+
+.inputWrapper input::placeholder {
+  color: #999999;
+}
+
+/* =========================
+   PASSWORD BUTTON
+========================= */
+
+.passwordButton {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #777777;
+  cursor: pointer;
+}
+
+.passwordButton:hover {
+  color: var(--color-text-primary);
+}
+
+/* =========================
+   TERMS
+========================= */
+
+.terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: -2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #666666;
+  cursor: pointer;
+}
+
+.terms input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--color-brand-deep);
+  cursor: pointer;
+}
+
+.terms a {
+  color: #222222;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.terms a:hover {
+  color: var(--color-brand-deep);
+}
+
+/* =========================
+   SUBMIT BUTTON
+========================= */
+
+.submitButton {
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 2px;
+  border: 1.5px solid var(--color-brand-deep);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-deep);
+  color: var(--color-text-inverse);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.submitButton:hover:not(:disabled) {
+  background: var(--color-brand-deeper);
+  border-color: var(--color-brand-deeper);
+}
+
+.submitButton:active:not(:disabled) {
+  background: var(--color-brand-active);
+  border-color: var(--color-brand-active);
+}
+
+.submitButton:focus-visible {
+  outline: 2px solid var(--color-brand-deep); outline-offset: 2px;
+}
+
+.submitButton:disabled {
+  background: transparent;
+  border-color: var(--color-border-strong);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+/* =========================
+   DIVIDER
+========================= */
+
+.divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 32px 0 24px;
+}
+
+.divider span {
+  flex: 1;
+  height: 1px;
+  background: #dddddd;
+}
+
+.divider p {
+  margin: 0;
+  color: #999999;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+/* =========================
+   SOCIAL BUTTONS
+========================= */
+
+.socialButtons {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Provider buttons: neutral outline, no third-party brand colours */
+.googleButton,
+.facebookButton {
+  width: 100%;
+  min-height: 3.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.googleButton:hover,
+.facebookButton:hover {
+  background: var(--color-background-secondary);
+  border-color: var(--color-text-primary);
+}
+
+.googleButton:focus-visible,
+.facebookButton:focus-visible {
+  outline: 2px solid var(--color-brand-deep);
+  outline-offset: 2px;
+}
+
+/* =========================
+   GOOGLE ICON
+========================= */
+
+.googleIcon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+/* =========================
+   SWITCH LOGIN / SIGNUP
+========================= */
+
+.switchMode {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 30px;
+  font-size: 14px;
+}
+
+.switchMode p {
+  margin: 0;
+  color: #6a6a6a;
+}
+
+.switchMode button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-brand-deep);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switchMode button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 768px) {
+  .authSection {
+    min-height: auto;
+    padding: 60px 30px;
+  }
+
+  .authContainer {
+    max-width: 500px;
+  }
+
+  .heading {
+    margin-bottom: 32px;
+  }
+
+  .heading h1 {
+    font-size: 30px;
+  }
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 600px) {
+  .authSection {
+    padding: 50px 20px;
+  }
+
+  .heading {
+    margin-bottom: 28px;
+  }
+
+  .heading h1 {
+    font-size: 27px;
+  }
+
+  .heading p {
+    font-size: 14px;
+  }
+
+  .nameRow {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .authForm {
+    gap: 20px;
+  }
+
+  .inputWrapper {
+    height: 50px;
+  }
+
+  .submitButton {
+    height: 50px;
+  }
+
+  .socialButtons button {
+    height: 48px;
+  }
+
+  .switchMode {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+/* =========================
+   SMALL MOBILE
+========================= */
+
+@media (max-width: 400px) {
+  .authSection {
+    padding: 40px 15px;
+  }
+
+  .heading h1 {
+    font-size: 25px;
+  }
+
+  .heading p {
+    font-size: 13px;
+  }
+
+  .labelRow {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .forgotPassword {
+    font-size: 12px;
+  }
+}
+
+/* =========================
+   NORMAL TEXT INPUT
+========================= */
+
+.textInput {
+  width: 100%;
+  height: 52px;
+  padding: 0 15px;
+  border: 1px solid #d9d9d9;
+  outline: none;
+  background: #ffffff;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.textInput::placeholder {
+  color: #999999;
+}
+
+.textInput:focus {
+  border-color: var(--color-text-primary);
+  box-shadow: 0 0 0 1px var(--color-text-primary);
+}
+
+/* =========================
+   FIELD ERRORS
+========================= */
+
+.invalid {
+  border-color: var(--color-error) !important;
+  box-shadow: none !important;
+}
+
+.errorText {
+  margin-top: -4px;
+  font-size: 12px;
+  color: var(--color-error);
+}

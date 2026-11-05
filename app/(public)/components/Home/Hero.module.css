@@ -1,0 +1,271 @@
+/* =========================================================
+   HERO — art-directed campaign composition
+   Desktop: text sits in the left negative space, subject on the right.
+   Mobile: portrait crop, text anchored to the bottom.
+========================================================= */
+
+.hero {
+  --hero-focus-desktop: 72% 30%;
+  --hero-focus-mobile: 50% 20%;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(30rem, 78svh, 52rem);
+  overflow: hidden;
+  background: var(--color-background-secondary);
+  color: var(--color-text-primary);
+  isolation: isolate;
+}
+
+/* ---------- Image ---------- */
+
+.media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.media picture {
+  display: contents;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--hero-focus-mobile);
+  animation: settle 1.6s ease-out both;
+}
+
+.video {
+  object-position: var(--hero-focus-desktop);
+}
+
+/* Quiet scrim only on the text side, for contrast */
+.hero[data-film-crop="true"] {
+  --hero-focus-mobile: 60% 50%;
+  --hero-focus-desktop: 60% 50%;
+}
+
+.hero[data-has-image="true"] {
+  color: var(--color-text-inverse);
+}
+
+.hero[data-has-image="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgb(25 20 18 / 78%) 0%, rgb(25 20 18 / 45%) 55%, rgb(25 20 18 / 10%) 100%);
+}
+
+/* ---------- Content ---------- */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  max-width: var(--container-width);
+  margin-inline: auto;
+  padding: var(--spacing-16) var(--container-padding);
+}
+
+.content > * {
+  animation: rise 0.9s ease-out both;
+}
+.content > :nth-child(2) { animation-delay: 0.1s; }
+.content > :nth-child(3) { animation-delay: 0.2s; }
+.content > :nth-child(4) { animation-delay: 0.3s; }
+
+.eyebrow {
+  margin: 0 0 var(--spacing-5);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-accent-dark);
+}
+
+.hero[data-has-image="true"] .eyebrow {
+  color: var(--color-accent-light);
+}
+
+.title {
+  max-width: 11ch;
+  margin: 0;
+  font-size: var(--font-size-hero);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.005em;
+}
+
+.title em {
+  font-style: italic;
+}
+
+.lead {
+  max-width: 26rem;
+  margin: var(--spacing-6) 0 var(--spacing-8);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-body);
+  color: var(--color-text-secondary);
+}
+
+.hero[data-has-image="true"] .lead {
+  color: rgb(255 255 255 / 88%);
+}
+
+/* ---------- Buttons ---------- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3) var(--spacing-6);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.01em;
+  transition: background var(--transition-base), color var(--transition-base), border-color var(--transition-base);
+}
+
+.primary {
+  padding: 0 var(--spacing-8);
+  border: 1.5px solid var(--color-brand-deep);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-deep);
+  color: var(--color-text-inverse);
+}
+
+.primary:hover {
+  background: var(--color-brand-deeper);
+  border-color: var(--color-brand-deeper);
+}
+
+.primary:active {
+  background: var(--color-brand-active);
+  border-color: var(--color-brand-active);
+}
+
+.primary:focus-visible {
+  outline: 2px solid var(--color-text-inverse);
+  outline-offset: 2px;
+}
+
+.secondary {
+  position: relative;
+  padding: 0;
+}
+
+.secondary::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.7rem;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transition: transform var(--transition-base);
+}
+
+.secondary:hover::after {
+  transform: scaleX(0.4);
+}
+
+/* ---------- Animation ---------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+/* Mobile: portrait image, text anchored to the bottom, image never excessively tall */
+@media (max-width: 767px) {
+  .hero {
+    align-items: flex-end;
+    min-height: min(34rem, 82svh);
+  }
+
+  .content {
+    padding-block: var(--spacing-12) var(--spacing-10);
+  }
+
+  .title {
+    max-width: none;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: var(--spacing-2);
+  }
+
+  .secondary {
+    min-height: 2.75rem;
+  }
+
+  .secondary::after {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: clamp(2.5rem, 12vw, 3.25rem);
+  }
+
+  .lead {
+    font-size: var(--font-size-sm);
+  }
+}
+
+@media (min-width: 768px) {
+  .image {
+    object-position: var(--hero-focus-desktop);
+  }
+
+  /* Desktop scrim runs left→right so the subject on the right stays clean */
+  .hero[data-has-image="true"]::before {
+    background: linear-gradient(90deg, rgb(25 20 18 / 62%) 0%, rgb(25 20 18 / 30%) 40%, rgb(25 20 18 / 0%) 60%);
+  }
+
+  .content {
+    padding-block: var(--spacing-24);
+  }
+}
+
+@media (min-width: 1440px) {
+  .hero {
+    min-height: 46rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image,
+  .content > * {
+    animation: none;
+  }
+}

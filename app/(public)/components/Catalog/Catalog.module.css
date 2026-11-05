@@ -1,0 +1,332 @@
+.catalog {
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(4rem, 8vw, 6rem);
+}
+
+.withBanner {
+  padding-top: 0;
+}
+
+.withBanner .header {
+  padding-block: var(--spacing-8) var(--spacing-6);
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--bordercolor);
+}
+
+.header h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.description {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--secondarycolor);
+}
+
+.description time {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.count {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--secondarycolor);
+}
+
+/* =========================================================
+   LAYOUT + TOOLBAR
+========================================================= */
+
+.content {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: start;
+  padding-top: 2rem;
+}
+
+.sidebar {
+  position: sticky;
+  top: 7rem;
+  max-height: calc(100vh - 8rem);
+  overflow-y: auto;
+  /* room so focus rings are not clipped by the scroll container */
+  padding: 2px 4px 2px 2px;
+}
+
+.close,
+.filterToggle,
+.backdrop,
+.drawerFooter {
+  display: none;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.count {
+  margin: 0 auto 0 0;
+  font-size: 13px;
+  color: var(--secondarycolor);
+}
+
+.search input {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--bordercolor);
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+}
+
+.search input {
+  width: min(260px, 100%);
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 13px;
+  color: var(--secondarycolor);
+}
+
+.search input:focus-visible,
+.filterToggle:focus-visible,
+.close:focus-visible,
+.show:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 1px;
+}
+
+.pending {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 11px;
+}
+
+/* =========================================================
+   EMPTY + PAGINATION
+========================================================= */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: clamp(3rem, 10vw, 6rem) 1rem;
+  text-align: center;
+}
+
+.empty h2 {
+  font-size: 26px;
+}
+
+.empty p {
+  margin: 0;
+  color: var(--secondarycolor);
+}
+
+.emptyAction,
+.empty a {
+  margin-top: 0.5rem; 
+  padding: 0 1.5rem; 
+  min-height: 3rem; 
+  display: inline-flex; 
+  align-items: center; 
+  background: transparent; 
+  border: 1.5px solid var(--color-brand-deep); 
+  color: var(--color-brand-deep); 
+  border-radius: var(--radius-sm); 
+  font-size: 0.9375rem; 
+  font-weight: var(--font-weight-medium); 
+  letter-spacing: 0.01em; 
+  text-transform: none; 
+  cursor: pointer; 
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 3.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--bordercolor);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pagination a:hover {
+  color: var(--primarycolor);
+}
+
+@media (max-width: 800px) {
+  .content {
+    display: block;
+  }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding-block: 0.75rem;
+    background: var(--background);
+  }
+
+  .count {
+    order: 3;
+    width: 100%;
+    margin: 0;
+  }
+
+  .search {
+    flex: 1 1 100%;
+    order: 1;
+  }
+
+  .search input {
+    width: 100%;
+  }
+
+  .filterToggle {
+  order: 2; 
+  display: inline-flex; 
+  align-items: center; 
+  gap: 0.5rem; 
+  min-height: 44px; 
+  padding: 0 1rem; 
+  border: 1.5px solid var(--color-border-strong); 
+  border-radius: var(--radius-sm); 
+  background: none; 
+  font: inherit; 
+  font-size: 14px; 
+  cursor: pointer;
+}
+
+  .sort {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .search input,
+  .sort button {
+    min-height: 44px;
+  }
+
+  /* Filters become a slide-over drawer on small screens */
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 61;
+    width: min(340px, 88vw);
+    max-height: none;
+    padding: 3.5rem 1.25rem 6rem;
+    background: var(--background);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
+  }
+
+  .sidebarOpen {
+    transform: none;
+    visibility: visible;
+  }
+
+  .close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .drawerFooter {
+    display: block;
+    position: absolute;
+    inset: auto 0 0;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--bordercolor);
+    background: var(--background);
+  }
+
+  .show {
+  width: 100%; 
+  min-height: 3rem; 
+  font: inherit; 
+  background: var(--color-brand-deep); 
+  border: 1.5px solid var(--color-brand-deep); 
+  color: var(--color-text-inverse); 
+  border-radius: var(--radius-sm); 
+  font-size: 0.9375rem; 
+  font-weight: var(--font-weight-medium); 
+  letter-spacing: 0.01em; 
+  text-transform: none; 
+  cursor: pointer; 
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
+  }
+}
+
+/* ---- unified button system ---- */
+.show:hover:not(:disabled) { background: var(--color-brand-deeper); border-color: var(--color-brand-deeper); }
+.show:active:not(:disabled) { background: var(--color-brand-active); border-color: var(--color-brand-active); }
+.show:focus-visible { outline: 2px solid var(--color-brand-deep); outline-offset: 2px; }
+.show:disabled { background: transparent; border-color: var(--color-border-strong); color: var(--color-text-secondary); cursor: not-allowed; opacity: 1; }
+
+.emptyAction, .empty a:hover:not(:disabled) { background: var(--color-brand-tint); }
+.emptyAction, .empty a:active:not(:disabled) { background: var(--color-brand-tint-strong); }
+.emptyAction, .empty a:focus-visible { outline: 2px solid var(--color-brand-deep); outline-offset: 2px; }
+.emptyAction, .empty a:disabled { border-color: var(--color-border-strong); color: var(--color-text-secondary); background: transparent; cursor: not-allowed; opacity: 1; }

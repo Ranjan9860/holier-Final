@@ -1,0 +1,165 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.title {
+  font-size: 1.125rem;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--primarycolor);
+}
+
+/* Active filters */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.4rem 0.25rem 0.7rem;
+  border: 1px solid var(--bordercolor);
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.chip button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--secondarycolor);
+  cursor: pointer;
+}
+
+.chip button:hover {
+  background: var(--bordercolor);
+  color: var(--foreground);
+}
+
+/* Groups */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--bordercolor);
+}
+
+.group legend {
+  float: left; /* lets the legend sit inside the flex column instead of breaking the border */
+  width: 100%;
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 28px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--foreground);
+  cursor: pointer;
+}
+
+.option span {
+  flex: 1;
+}
+
+.option small {
+  color: var(--secondarycolor);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.price {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.price input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--bordercolor);
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+}
+
+/* Number spinners crowd a narrow field */
+.price input[type="number"] {
+  appearance: textfield;
+}
+
+.price input::-webkit-inner-spin-button,
+.price input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.price input::placeholder {
+  color: var(--secondarycolor);
+}
+
+/* Border + inset ring instead of an outline, which the scrolling sidebar clips */
+.price input:focus {
+  outline: none;
+  border-color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--foreground);
+}
+
+.option input:focus-visible,
+.link:focus-visible,
+.chip button:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}

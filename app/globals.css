@@ -1,20 +1,5 @@
 @import "tailwindcss";
-
-:root {
-  /* Editorial palette: warm off-white paper, near-black ink, one accent */
-  --background: #faf7f2;
-  --surface: #ffffff;
-  --foreground: #14110e;
-  --secondarycolor: #75695e;
-  --primarycolor: #a2452f;
-  --bordercolor: #e4dcd1;
-
-  --maxwidth: 1280px;
-  --gutter: clamp(1rem, 4vw, 3rem);
-
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
-}
+@import "./tokens.css";
 
 * {
   box-sizing: border-box;
@@ -26,28 +11,36 @@ body {
   padding: 0;
 }
 
+/* Native checkboxes, radios and range inputs follow the brand instead of the browser's blue */
+html {
+  accent-color: var(--color-brand-deep);
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.6;
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-body);
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+  font-family: var(--font-heading);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0;
+  line-height: var(--line-height-heading);
   margin: 0;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* Layered so Tailwind utilities (e.g. white text on a link-styled button) can override it */
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 img {
@@ -59,23 +52,34 @@ img {
 }
 
 @keyframes button-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button-spinner { animation: none; }
+  .button-spinner {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 :root {
-  --toastify-font-family: var(--font-sans);
+  --toastify-font-family: var(--font-body);
   --toastify-color-success: var(--foreground);
-  --toastify-color-error: var(--primarycolor);
+  --toastify-color-error: var(--color-error);
   --toastify-color-progress-success: var(--foreground);
-  --toastify-color-progress-error: var(--primarycolor);
+  --toastify-color-progress-error: var(--color-error);
 }
 
 :focus-visible {
-  outline: 2px solid var(--primarycolor);
+  outline: 2px solid var(--color-accent-dark);
   outline-offset: 2px;
 }
 
@@ -86,22 +90,43 @@ img {
 .container {
   width: 100%;
   max-width: var(--maxwidth);
+  /* border: 2px solid red; */
   margin: 0 auto;
   padding-inline: var(--gutter);
 }
 
 .eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.18em;
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--secondarycolor);
+  color: var(--color-accent-dark);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Consistent product grid for home and catalog pages */
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 2vw, 1.75rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-4) var(--spacing-2);
+}
+
+@media (min-width: 1024px) {
+  .product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-12) var(--spacing-2);
+  }
 }
 
 @media (max-width: 560px) {
@@ -109,4 +134,8 @@ img {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem 0.75rem;
   }
+}
+
+.bbb {
+  border: 2px solid red;
 }

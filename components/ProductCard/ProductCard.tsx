@@ -10,15 +10,32 @@ import { Product } from "@/types/product";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { formatPrice, formatPriceRange } from "@/lib/format";
+import { swatchColor } from "@/lib/swatches";
 
 import styles from "./ProductCard.module.css";
 
 type ProductCardProps = {
   product: Product;
   priority?: boolean;
+  /** Show a "New" label — only passed by sections that list the newest products. */
+  isNew?: boolean;
 };
 
-export default function ProductCard({ product, priority = false }: ProductCardProps) {
+
+const optionValues = (product: Product, pattern: RegExp) => {
+  const values = new Set<string>();
+  for (const variant of product.variants ?? []) {
+    for (const [name, value] of Object.entries(variant.options))
+      if (pattern.test(name)) values.add(value);
+  }
+  return [...values];
+};
+
+export default function ProductCard({
+  product,
+  priority = false,
+  isNew = false,
+}: ProductCardProps) {
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const router = useRouter();
@@ -32,18 +49,35 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
     ? { name: product.sale.name, percentOff: product.sale.percentOff || 0 }
     : product.promotion;
   const saved = isInWishlist(product.id);
+  const hoverImage = product.images?.find(
+    (image) => image && image !== product.image,
+  );
+  const colours = optionValues(product, /colou?r/i).filter(
+    (name) => swatchColor(name),
+  );
+  const sizes = optionValues(product, /size/i);
 
-  // Variant products need a chosen variant before cart or wishlist identity exists.
+  // Variant products (including flash-sale items tied to one variant) need a chosen variant
+  // before cart or wishlist identity exists, so they open the product page instead.
+  const needsOptions = Boolean(product.hasVariants || product.sale?.variantId);
   const openOptions = () => router.push(href);
   const handleCart = async () => {
-    if (product.hasVariants) return openOptions();
+    if (needsOptions) return openOptions();
     setCartPending(true);
-    try { await addToCart(product); } finally { setCartPending(false); }
+    try {
+      await addToCart(product);
+    } finally {
+      setCartPending(false);
+    }
   };
   const handleWishlist = async () => {
-    if (product.hasVariants) return openOptions();
+    if (needsOptions) return openOptions();
     setWishlistPending(true);
-    try { await toggleWishlist(product.id); } finally { setWishlistPending(false); }
+    try {
+      await toggleWishlist(product.id);
+    } finally {
+      setWishlistPending(false);
+    }
   };
 
   return (
@@ -59,11 +93,26 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
             priority={priority}
             unoptimized
           />
+          {hoverImage && (
+            <Image
+              src={hoverImage}
+              alt=""
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className={styles.hoverImage}
+              unoptimized
+            />
+          )}
         </Link>
 
         {/* Badges are only rendered from real API state */}
         <div className={styles.badges}>
-          {promotion && <span className={styles.saleBadge}>{promotion.name}{promotion.percentOff > 0 && ` · ${promotion.percentOff}% off`}</span>}
+          {isNew && !promotion && !outOfStock && (
+            <span className={styles.badge}>New</span>
+          )}
+          {promotion && promotion.percentOff > 0 && (
+            <span className={styles.saleBadge}>−{promotion.percentOff}%</span>
+          )}
 
           {outOfStock && <span className={styles.badge}>Out of stock</span>}
 
@@ -76,7 +125,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
           type="button"
           className={styles.wishlistButton}
           aria-label={
-            product.hasVariants
+            needsOptions
               ? "Choose options to save this product"
               : saved
                 ? "Remove from wishlist"
@@ -84,11 +133,25 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
           }
           disabled={wishlistPending}
           aria-busy={wishlistPending}
-          onClick={() => void handleWishlist()}
+          onClick={(event) => {
+            event.stopPropagation();
+            event.preventDefault();
+            void handleWishlist();
+          }}
         >
-          {wishlistPending
-            ? <LoaderCircle className="button-spinner" size={17} aria-hidden="true" />
-            : <Heart size={17} strokeWidth={1.5} fill={saved ? "currentColor" : "none"} />}
+          {wishlistPending ? (
+            <LoaderCircle
+              className="button-spinner"
+              size={17}
+              aria-hidden="true"
+            />
+          ) : (
+            <Heart
+              size={17}
+              strokeWidth={1.5}
+              fill={saved ? "currentColor" : "none"}
+            />
+          )}
         </button>
       </div>
 
@@ -102,24 +165,50 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         </Link>
 
         <div className={styles.priceRow}>
-          <span className={styles.price}>{formatPriceRange(product.price, product.priceMax)}</span>
+          <span
+            className={`${styles.price} ${promotion ? styles.priceSale : ""}`}
+          >
+            {formatPriceRange(product.price, product.priceMax)}
+          </span>
 
-          {product.oldPrice && <del className={styles.oldPrice}>{formatPrice(product.oldPrice)}</del>}
+          {product.oldPrice && (
+            <del className={styles.oldPrice}>
+              {formatPrice(product.oldPrice)}
+            </del>
+          )}
         </div>
 
-        {product.hasVariants && product.variantCount && !product.sale ? (
+        {promotion && <p className={styles.promoName}>{promotion.name}</p>}
+
+        {colours.length > 0 && (
+          <ul className={styles.swatches} aria-label="Available colours">
+            {colours.map((name) => (
+              <li key={name} title={name}>
+                <span
+                  className={styles.swatch}
+                  style={{ background: swatchColor(name) }}
+                />
+                <span className="sr-only">{name}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {sizes.length > 0 ? (
+          <p className={styles.options}>{sizes.join(" · ")}</p>
+        ) : product.hasVariants && product.variantCount && !product.sale ? (
           <p className={styles.options}>{product.variantCount} options</p>
         ) : null}
 
-        <button
+        {/* <button
           type="button"
           className={styles.cartButton}
-          disabled={(unavailable && !product.hasVariants) || cartPending}
+          disabled={(unavailable && !needsOptions) || cartPending}
           aria-busy={cartPending}
           onClick={() => void handleCart()}
         >
-          {cartPending ? <><LoaderCircle className="button-spinner" size={15} aria-hidden="true" /> Adding…</> : product.hasVariants ? "Choose options" : outOfStock ? "Out of stock" : "Add to cart"}
-        </button>
+          {cartPending ? <><LoaderCircle className="button-spinner" size={15} aria-hidden="true" /> Adding…</> : needsOptions ? "Choose options" : outOfStock ? "Out of stock" : "Add to cart"}
+        </button> */}
       </div>
     </article>
   );

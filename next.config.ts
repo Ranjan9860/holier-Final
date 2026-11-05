@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["192.168.1.71", "127.0.0.1", "192.168.1.124" ,"192.168.1.116", "*.test"],
+  // Dev only: hosts allowed to load the dev server's JS. If a phone on the network is not listed,
+  // every /_next chunk returns 403, the page never hydrates (taps do nothing, loaders spin forever).
+  // Wildcards cover any device on a private network, so a changing DHCP address can't break it.
+  allowedDevOrigins: ["127.0.0.1", "*.test", "192.168.*.*", "10.*.*.*", "172.*.*.*"],
   images: {
     maximumRedirects: 0,
   },

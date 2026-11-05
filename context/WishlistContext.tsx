@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { storefrontRequest } from "@/lib/api/client";
+import ENDPOINT from "@/services/endpoints";
+import { STORAGE_KEY } from "@/constants/storage-key";
 
 export type WishlistItem = { id: string; product_id: string; product_variant_id?: string | null; product?: { id: string; name: string; images?: unknown }; variant?: { id: string; name?: string; images?: unknown } };
 type WishlistContextType = {
@@ -20,7 +22,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const loadWishlist = useCallback(async () => {
     setLoading(true);
     try {
-      const payload = await storefrontRequest<{ data: { items: WishlistItem[] } }>("wishlist", {}, "wishlist");
+      const payload = await storefrontRequest<{ data: { items: WishlistItem[] } }>(ENDPOINT.WISHLIST.GET, {}, "wishlist");
       setItems(payload.data.items); setError(null);
     } finally { setLoading(false); }
   }, []);
@@ -36,8 +38,8 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     try {
       const existing = items.find((item) => String(item.product_id) === String(productId) && (item.product_variant_id || null) === (variantId || null));
-      if (existing) await storefrontRequest(`wishlist/items/${existing.id}`, { method: "DELETE" }, "wishlist");
-      else await storefrontRequest("wishlist/items", { method: "POST", body: JSON.stringify({ product_id: productId, product_variant_id: variantId }) }, "wishlist");
+      if (existing) await storefrontRequest(ENDPOINT.WISHLIST.ITEM(existing.id), { method: "DELETE" }, "wishlist");
+      else await storefrontRequest(ENDPOINT.WISHLIST.ITEMS, { method: "POST", body: JSON.stringify({ product_id: productId, product_variant_id: variantId }) }, "wishlist");
       await loadWishlist();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Wishlist update failed."); }
     finally { setLoading(false); }
@@ -45,17 +47,17 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const clearWishlist = async () => {
     setLoading(true);
     try {
-      await Promise.all(items.map((item) => storefrontRequest(`wishlist/items/${item.id}`, { method: "DELETE" }, "wishlist")));
+      await Promise.all(items.map((item) => storefrontRequest(ENDPOINT.WISHLIST.ITEM(item.id), { method: "DELETE" }, "wishlist")));
       await loadWishlist();
     } finally { setLoading(false); }
   };
   const moveToCart = async (productId: string | number, variantId?: string | null) => {
     const item = items.find((candidate) => String(candidate.product_id) === String(productId) && (candidate.product_variant_id || null) === (variantId || null));
-    const cartToken = localStorage.getItem("holier-cart-token");
+    const cartToken = localStorage.getItem(STORAGE_KEY.CART_TOKEN);
     if (!item) return setError("Wishlist item not found. Please refresh and try again.");
     setLoading(true);
     try {
-      await storefrontRequest(`wishlist/items/${item.id}/move-to-cart`, {
+      await storefrontRequest(ENDPOINT.WISHLIST.MOVE_TO_CART(item.id), {
         method: "POST",
         headers: cartToken ? { "X-Cart-Token": cartToken } : undefined,
       }, "wishlist");

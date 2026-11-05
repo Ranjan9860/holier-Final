@@ -21,3 +21,10 @@ export const footerShopLinks: FooterLink[] = [
     href: "/sale",
   },
 ];
+
+export const footerAccountLinks: FooterLink[] = [
+  { name: "My Account", href: "/account" },
+  { name: "Orders & Returns", href: "/account?tab=orders" },
+  { name: "Wishlist", href: "/wishlist" },
+  { name: "Shopping Bag", href: "/cart" },
+];

@@ -1,0 +1,624 @@
+.page {
+  /* Generous room under the header so the breadcrumb and image don't crowd it */
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(4rem, 8vw, 6rem);
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: clamp(1.75rem, 4vw, 3rem);
+}
+
+.breadcrumb a:hover {
+  color: var(--color-brand-deep);
+}
+
+/* =========================================================
+   LAYOUT
+========================================================= */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+/* =========================================================
+   GALLERY
+========================================================= */
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* The photo is shown whole (contain) straight on the page background — product shots are never
+   cropped, and no tinted panel shows around them. */
+.mainImage {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: min(82dvh, 46rem);
+  width: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+
+.cover {
+  object-fit: contain;
+  object-position: center top;
+}
+
+.placeholder {
+  object-fit: contain;
+}
+
+.mainImagePlaceholder {
+  background: #e4dcd1;
+}
+
+.thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.thumbnails button {
+  position: relative;
+  width: 76px;
+  aspect-ratio: 1/1;
+  padding: 0;
+  border: 1.5px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color var(--transition-fast);
+}
+
+.thumbnails button:hover {
+  border-color: var(--color-border-strong);
+}
+
+.activeThumbnail {
+  border-color: var(--color-brand-deep) !important;
+}
+
+/* =========================================================
+   INFORMATION
+========================================================= */
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: sticky;
+  top: 7rem;
+}
+
+/* The one small-caps element on the page. Darkened from the accent tone to meet AA contrast. */
+.info :global(.eyebrow) {
+  color: var(--color-text-secondary);
+}
+
+.info h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: var(--font-weight-regular);
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.rating span {
+  color: var(--color-text-secondary);
+}
+
+.rating svg {
+  color: var(--color-star);
+}
+
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.price {
+  font-size: var(--font-size-2xl);
+}
+
+/* On sale: current price in brand red, original price muted and struck through */
+.priceSale {
+  color: var(--color-brand-deep);
+  font-weight: var(--font-weight-medium);
+}
+
+.oldPrice {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  text-decoration: line-through;
+}
+
+/* Soft tinted label instead of a solid block */
+.promotionBadge {
+  align-self: flex-start;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-tint);
+  color: var(--color-brand-deep);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+}
+
+.description {
+  margin: 0;
+  max-width: 55ch;
+  color: var(--color-text-secondary);
+}
+
+.description p {
+  margin: 0 0 0.75em;
+}
+
+.description p:last-child {
+  margin-bottom: 0;
+}
+
+/* =========================================================
+   OPTIONS
+========================================================= */
+
+.optionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-top: 0.5rem;
+}
+
+/* Regular-case, readable labels */
+.optionGroup h2 {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+  color: var(--color-text-primary);
+}
+
+.selectedValue {
+  margin-left: 0.6rem;
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+}
+
+.optionValues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Text options (sizes) */
+.optionValues > button:not(.swatch) {
+  min-width: 3.25rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.optionValues > button:not(.swatch):hover:not(:disabled) {
+  border-color: var(--color-text-primary);
+}
+
+/* Selected: brand border, very light tint, deep-red text */
+.optionValues > .activeOption:not(.swatch) {
+  border-color: var(--color-brand-deep);
+  background: var(--color-brand-tint);
+  color: var(--color-brand-deep);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Unavailable: dashed outline, faded and struck through — unmistakably not a choice */
+.optionValues > button:not(.swatch):disabled {
+  border-style: dashed;
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* Colour swatches */
+.swatch {
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.swatchFill {
+  position: absolute;
+  inset: 5px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgb(33 28 26 / 18%);
+}
+
+/* A crisp ring (no blur) marks the selected swatch */
+.activeSwatch {
+  box-shadow:
+    0 0 0 1.5px var(--color-background),
+    0 0 0 3px var(--color-brand-deep);
+}
+
+.swatch:hover:not(:disabled):not(.activeSwatch) .swatchFill {
+  border-color: var(--color-text-primary);
+}
+
+.swatch:disabled {
+  cursor: not-allowed;
+}
+
+.swatch:disabled .swatchFill {
+  opacity: 0.4;
+}
+
+.swatch:disabled::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  top: 50%;
+  height: 1.5px;
+  background: var(--color-text-secondary);
+  transform: rotate(-45deg);
+}
+
+/* Stock: small, regular case, with a status dot */
+.stock {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.stockDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-muted);
+}
+
+.stock[data-tone="in"] .stockDot {
+  background: var(--color-success);
+}
+.stock[data-tone="low"] .stockDot {
+  background: var(--color-warning);
+}
+.stock[data-tone="out"] .stockDot {
+  background: var(--color-brand-deep);
+}
+
+.quantity {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.quantity span {
+  min-width: 2.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.quantity button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.quantity button:hover {
+  color: var(--color-brand-deep);
+  background: var(--color-brand-tint);
+}
+
+/* =========================================================
+   ACTIONS — Add to cart is primary, Buy now secondary (variants live in ui/button)
+========================================================= */
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.addToCart,
+.buyNow {
+  width: 100%;
+  gap: 0.5rem;
+}
+
+/* Quiet icon button; fills red when saved */
+.wishlist {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.wishlist:hover:not(:disabled) {
+  color: var(--color-brand-deep);
+  background: var(--color-brand-tint);
+}
+
+.wishlist:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.savedWishlist {
+  color: var(--color-brand-deep);
+}
+
+.cartMessage {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.cartMessage a {
+  color: var(--color-brand-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Visible keyboard focus on the page's own controls */
+.optionValues > button:focus-visible,
+.swatch:focus-visible,
+.quantity button:focus-visible,
+.wishlist:focus-visible,
+.thumbnails button:focus-visible {
+  outline: 2px solid var(--color-brand-deep);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  /* Add to cart on its own full-width row; Buy now and the heart share the next */
+  .actions {
+    grid-template-columns: 1fr auto;
+  }
+
+  .addToCart {
+    grid-column: 1 / -1;
+  }
+}
+
+/* =========================================================
+   REVIEWS
+========================================================= */
+
+.reviews {
+  margin-top: clamp(3rem, 8vw, 5.5rem);
+  padding-top: clamp(2rem, 5vw, 3rem);
+  border-top: 1px solid var(--bordercolor);
+}
+
+.reviewsHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.reviewsHeader h2 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.writeReview {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-brand-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.writeReview:hover {
+  color: var(--color-brand-deeper);
+}
+
+.writeReview:focus-visible {
+  outline: 2px solid var(--color-brand-deep);
+  outline-offset: 2px;
+}
+
+.reviewForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 520px;
+  margin-bottom: 2rem;
+}
+
+.reviewForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.reviewForm select,
+.reviewForm textarea {
+  padding: 0.6rem;
+  border: 1px solid var(--bordercolor);
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+  color: var(--foreground);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.reviewForm textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.invalid {
+  border-color: var(--color-error) !important;
+}
+
+.errorText {
+  margin: -0.5rem 0 0;
+  font-size: 12px;
+  color: var(--color-error);
+}
+
+.reviewForm button {
+  align-self: flex-start;
+  min-height: 2.75rem;
+  padding: 0 1.75rem;
+  border: 1.5px solid var(--color-brand-deep);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-deep);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.reviewForm button:hover:not(:disabled) {
+  background: var(--color-brand-deeper);
+  border-color: var(--color-brand-deeper);
+}
+
+.reviewForm button:active:not(:disabled) {
+  background: var(--color-brand-active);
+  border-color: var(--color-brand-active);
+}
+
+.reviewForm button:focus-visible {
+  outline: 2px solid var(--color-brand-deep);
+  outline-offset: 2px;
+}
+
+.reviewForm button:disabled {
+  background: transparent;
+  border-color: var(--color-border-strong);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+.reviewList {
+  display: grid;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reviewList li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--bordercolor);
+}
+
+.reviewTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 13px;
+}
+
+.reviewTop span,
+.reviewTop time {
+  color: var(--secondarycolor);
+}
+
+.reviewStars {
+  display: flex;
+  gap: 2px;
+  color: var(--color-star);
+}
+
+.reviewList p,
+.noReviews {
+  margin: 0;
+  color: var(--secondarycolor);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .info {
+    position: static;
+  }
+}

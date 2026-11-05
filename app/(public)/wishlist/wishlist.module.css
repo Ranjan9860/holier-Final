@@ -1,0 +1,27 @@
+.moveButton {
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 7px; 
+  min-height: 2.5rem; 
+  padding: 0 16px; 
+  font: inherit; 
+  white-space: nowrap; 
+  background: var(--color-brand-deep); 
+  border: 1.5px solid var(--color-brand-deep); 
+  color: var(--color-text-inverse); 
+  border-radius: var(--radius-sm); 
+  font-size: 0.875rem; 
+  font-weight: var(--font-weight-medium); 
+  letter-spacing: 0.01em; 
+  text-transform: none; 
+  cursor: pointer; 
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+
+/* ---- unified button system ---- */
+.moveButton:hover:not(:disabled) { background: var(--color-brand-deeper); border-color: var(--color-brand-deeper); }
+.moveButton:active:not(:disabled) { background: var(--color-brand-active); border-color: var(--color-brand-active); }
+.moveButton:focus-visible { outline: 2px solid var(--color-brand-deep); outline-offset: 2px; }
+.moveButton:disabled { background: transparent; border-color: var(--color-border-strong); color: var(--color-text-secondary); cursor: not-allowed; opacity: 1; }

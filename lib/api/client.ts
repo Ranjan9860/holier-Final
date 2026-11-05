@@ -1,4 +1,6 @@
-type TokenKind = "cart" | "wishlist";
+import { TOKEN_CONFIG, type TokenKind } from "@/constants/storage-key";
+
+export type { TokenKind };
 
 export class StorefrontError extends Error {
   readonly errors: Record<string, string[]>;
@@ -13,11 +15,6 @@ export function storefrontFieldError(errors: Record<string, string[]>, field: st
   const message = errors[field]?.[0] ?? Object.entries(errors).find(([key]) => key.endsWith(`.${field}`))?.[1][0];
   return message?.replace(/^The (?:billing_address\.|shipping_address\.)?addresses\.0\./, "The ");
 }
-
-const tokenConfig = {
-  cart: { storage: "holier-cart-token", header: "X-Cart-Token", meta: "cart_token" },
-  wishlist: { storage: "holier-wishlist-token", header: "X-Wishlist-Token", meta: "wishlist_token" },
-} as const;
 
 let csrfRequest: Promise<Response> | undefined;
 const inflightGets = new Map<string, Promise<unknown>>();
@@ -65,7 +62,7 @@ async function runStorefrontRequest<T>(
   headers.set("Accept", "application/json");
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
   if (tokenKind) {
-    const config = tokenConfig[tokenKind];
+    const config = TOKEN_CONFIG[tokenKind];
     const token = localStorage.getItem(config.storage);
     if (token) headers.set(config.header, token);
   }
@@ -86,7 +83,7 @@ async function runStorefrontRequest<T>(
   const payload = await response.json().catch(() => ({})) as { message?: string; errors?: Record<string, string[]>; meta?: Record<string, string> };
   if (!response.ok) throw new StorefrontError(payload.message || `Request failed (${response.status}).`, payload.errors);
   if (tokenKind) {
-    const config = tokenConfig[tokenKind];
+    const config = TOKEN_CONFIG[tokenKind];
     const token = payload.meta?.[config.meta];
     if (token) localStorage.setItem(config.storage, token);
   }

@@ -1,0 +1,125 @@
+/* Design tokens — single source of truth for the Holier visual system. */
+:root {
+  /* Brand */
+  --color-primary: #211c1a;
+  --color-primary-hover: #382d29;
+
+  /* Backgrounds */
+  --color-background: #f7f3ee;
+  --color-background-secondary: #efe8e0;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eae1d8;
+
+  /* Accent */
+  --color-accent: #b49b8a;
+  --color-accent-light: #dccbc0;
+  --color-accent-dark: #92745f;
+
+  /* Text */
+  --color-text-primary: #211c1a;
+  --color-text-secondary: #766a63;
+  --color-text-muted: #a39890;
+  --color-text-inverse: #ffffff;
+
+  /* Borders */
+  --color-border: #e4dcd4;
+  --color-border-strong: #cec0b5;
+
+  /* Functional */
+  --color-success: #58745e;
+  --color-error: #a84d4d;
+  --color-warning: #a47b40;
+
+  /* Brand red — pulled from the Holier logo (#ff2600). The pure logo red is kept for decorative
+     use only; it reaches just 3.8:1 with white text, so fills and text use the deeper shades of
+     the same hue (white on deep = 5.8:1, deep on the off-white background = 5.2:1). */
+  --color-brand: #ff2600;
+  --color-brand-deep: #c81e00;
+  --color-brand-deeper: #a81a00;
+  --color-brand-active: #8f1700;
+  --color-brand-tint: #fdeee9;
+  --color-brand-tint-strong: #fadbd2;
+
+  /* Ratings: a muted gold that sits with the warm neutrals, not a bright yellow */
+  --color-star: #bc9552;
+
+  --color-overlay: rgba(25, 20, 18, 0.38);
+
+  /* Typography */
+  --font-heading: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-body:
+    var(--font-manrope), "Manrope", var(--font-inter), system-ui, sans-serif;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+  --font-size-4xl: 2.75rem;
+  --font-size-5xl: 3.5rem;
+  --font-size-6xl: 4.5rem;
+
+  /* Fluid sizes for hero / section titles */
+  --font-size-hero: clamp(2.75rem, 7vw, 5.5rem);
+  --font-size-section: clamp(1.875rem, 4vw, 3rem);
+
+  --line-height-tight: 1.05;
+  --line-height-heading: 1.2;
+  --line-height-body: 1.7;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --tracking-label: 0.18em;
+
+  /* Spacing */
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+  --spacing-24: 6rem;
+  --spacing-32: 8rem;
+
+  --container-width: 1920px;
+  --container-padding: clamp(1rem, 4vw, 4rem);
+  --section-spacing: clamp(4rem, 8vw, 8rem);
+
+  /* Shape, borders, shadow, motion */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+  --border-width: 1px;
+  --shadow-soft: 0 4px 20px rgba(33, 28, 26, 0.05);
+
+  --transition-fast: 180ms ease;
+  --transition-base: 300ms ease;
+  --transition-slow: 500ms ease;
+
+  /* Breakpoints (reference — CSS custom props can't be used in media queries):
+     mobile ≤480 · large mobile 481–767 · tablet 768–1023 · desktop 1024–1439 · large ≥1440 */
+
+  /* Legacy aliases: existing components still reference these names.
+     Pointing them at the new tokens re-skins the app without touching components. */
+  --background: var(--color-background);
+  --surface: var(--color-surface);
+  --foreground: var(--color-text-primary);
+  --secondarycolor: var(--color-text-secondary);
+  --primarycolor: var(--color-brand-deep);
+  --bordercolor: var(--color-border);
+  --whitecolor: var(--color-text-inverse);
+  --maxwidth: var(--container-width);
+  --gutter: var(--container-padding);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+}

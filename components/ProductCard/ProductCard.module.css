@@ -1,17 +1,17 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: var(--spacing-4);
 }
 
 /* =========================================================
-   IMAGE
+   IMAGE — dominant, square-cornered, calm hover
 ========================================================= */
 
 .imageWrapper {
   position: relative;
   aspect-ratio: 3 / 4;
-  background: var(--surface);
+  background: var(--color-surface-muted);
   overflow: hidden;
 }
 
@@ -20,58 +20,103 @@
   inset: 0;
 }
 
-.image {
+/* Hover: the second photo cross-fades in while settling from a slight zoom, and the
+   first drifts outward very slowly — long, eased, never abrupt. */
+.image,
+.hoverImage {
   object-fit: cover;
-  transition: transform 0.6s ease;
+  will-change: transform, opacity;
 }
 
-.card:hover .image {
-  transform: scale(1.03);
+.image {
+  transition: transform 1400ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.hoverImage {
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 700ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1400ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .card:hover .image,
+  .card:focus-within .image {
+    transform: scale(1.04);
+  }
+
+  .card:hover .hoverImage,
+  .card:focus-within .hoverImage {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .badges {
   position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
+  top: var(--spacing-3);
+  left: var(--spacing-3);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.35rem;
+  gap: var(--spacing-1);
+  max-width: calc(100% - 3.5rem); /* keep clear of the wishlist button */
+  pointer-events: none;
 }
 
 .badge,
 .saleBadge {
-  padding: 0.25rem 0.55rem;
-  background: var(--background);
-  color: var(--foreground);
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  padding: 0.25rem 0.6rem;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-size: 0.625rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
+/* Soft warm chip instead of a hard black block */
 .saleBadge {
-  background: var(--primarycolor);
-  color: #fff;
+  background: var(--color-accent-light);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.1em;
+}
+
+.price.priceSale {
+  color: var(--color-accent-dark);
+  font-weight: var(--font-weight-medium);
+}
+
+.promoName {
+  margin: 0;
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent-dark);
 }
 
 .wishlistButton {
   position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
+  top: var(--spacing-2);
+  right: var(--spacing-2);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   border: none;
-  border-radius: 999px;
-  background: var(--background);
-  color: var(--foreground);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-primary);
   cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
 }
 
 .wishlistButton:hover {
-  color: var(--primarycolor);
+  background: var(--color-background);
+  color: var(--color-accent-dark);
 }
 
 .wishlistButton:disabled {
@@ -85,84 +130,108 @@
 .info {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: var(--spacing-1);
 }
 
 .meta {
   margin: 0;
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 0.625rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--secondarycolor);
+  color: var(--color-text-muted);
 }
 
 .title {
-  font-size: 17px;
-  font-weight: 400;
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
 }
 
 .title:hover {
-  color: var(--primarycolor);
+  color: var(--color-accent-dark);
 }
 
 .priceRow {
   display: flex;
   align-items: baseline;
-  gap: 0.6rem;
+  gap: var(--spacing-3);
 }
 
 .price {
-  font-size: 14px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 
 .oldPrice {
-  font-size: 13px;
-  color: var(--secondarycolor);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 
 .options {
   margin: 0;
-  font-size: 12px;
-  color: var(--secondarycolor);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
 }
 
+.swatches {
+  display: flex;
+  gap: var(--spacing-2);
+  margin: var(--spacing-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+
+/* Understated text action — still a real, accessible button */
 .cartButton {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  margin-top: 0.4rem;
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--foreground);
+  align-self: flex-start;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-2);
+  min-height: 2.25rem;
+  padding: 0;
+  border: none;
+  border-bottom: var(--border-width) solid var(--color-primary);
   background: none;
-  color: var(--foreground);
+  color: var(--color-text-primary);
   font: inherit;
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .cartButton:hover:not(:disabled) {
-  background: var(--foreground);
-  color: var(--background);
+  color: var(--color-accent-dark);
+  border-color: var(--color-accent-dark);
 }
 
 .cartButton:disabled {
-  border-color: var(--bordercolor);
-  color: var(--secondarycolor);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
   cursor: not-allowed;
 }
 
-@media (max-width: 560px) {
-  .title { font-size: 15px; }
-  .priceRow { flex-wrap: wrap; gap: 0.1rem 0.5rem; }
-  .cartButton { padding-inline: 0.5rem; }
-  .wishlistButton { width: 40px; height: 40px; top: 0.35rem; right: 0.35rem; }
-  .badges { top: 0.5rem; left: 0.5rem; }
+@media (max-width: 480px) {
+  .badges { top: var(--spacing-2); left: var(--spacing-2); }
+  .priceRow { flex-wrap: wrap; gap: 0 var(--spacing-2); }
+  .cartButton { letter-spacing: 0.1em; }
 }
 
-@media (max-width: 360px) {
-  .cartButton { padding-inline: 0.25rem; letter-spacing: 0.06em; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .image { transition: none; }
+  .hoverImage { transform: none; transition: opacity 200ms linear; }
+  .card:hover .image, .card:focus-within .image { transform: none; }
 }

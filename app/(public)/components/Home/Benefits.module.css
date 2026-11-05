@@ -1,0 +1,90 @@
+.section {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-10);
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: var(--section-spacing) var(--container-padding);
+}
+
+.film {
+  position: relative;
+  aspect-ratio: 4 / 3;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.title {
+  margin: var(--spacing-3) 0 var(--spacing-10);
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-heading);
+}
+
+.title em {
+  font-style: italic;
+}
+
+/* Editorial ledger: a small italic numeral, a serif title, one quiet line */
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  align-items: baseline;
+  padding: var(--spacing-6) 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.item:last-child {
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.numeral {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  font-style: italic;
+  color: var(--color-accent-dark);
+}
+
+.item h3 {
+  margin-bottom: var(--spacing-1);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.25;
+}
+
+.item p {
+  max-width: 34ch;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-body);
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 1024px) {
+  .section {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--spacing-20);
+  }
+
+  .film {
+    aspect-ratio: auto;
+    min-height: 36rem;
+  }
+
+  .item {
+    grid-template-columns: 4rem 1fr;
+    padding: var(--spacing-8) 0;
+  }
+}

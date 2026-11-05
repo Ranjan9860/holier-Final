@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { storefrontRequest } from "@/lib/api/client";
+import ENDPOINT from "@/services/endpoints";
+import { STORAGE_KEY } from "@/constants/storage-key";
 import type { Product } from "@/types/product";
 
 export type CartItem = {
@@ -66,7 +68,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const loadCart = useCallback(async () => {
     setLoading(true);
     try {
-      const payload = await storefrontRequest<{ data: ApiCart }>("cart", {}, "cart");
+      const payload = await storefrontRequest<{ data: ApiCart }>(ENDPOINT.CART.GET, {}, "cart");
       const next = mapCart(payload.data);
       setCartId(next.cartId); setCart(next.cart); setSummary(next.summary); setError(null);
       return next;
@@ -87,14 +89,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     finally { setLoading(false); }
   };
   const addToCart: CartContextType["addToCart"] = async (product, quantity = 1, variantId) => {
-    if (!localStorage.getItem("holier-cart-token")) await loadCart();
-    await mutate("cart/items", { method: "POST", body: JSON.stringify({ product_id: product.id, product_variant_id: variantId, quantity }) });
+    if (!localStorage.getItem(STORAGE_KEY.CART_TOKEN)) await loadCart();
+    await mutate(ENDPOINT.CART.ITEMS, { method: "POST", body: JSON.stringify({ product_id: product.id, product_variant_id: variantId, quantity }) });
   };
-  const removeFromCart = (cartItemId: string) => mutate(`cart/items/${cartItemId}`, { method: "DELETE" });
+  const removeFromCart = (cartItemId: string) => mutate(ENDPOINT.CART.ITEM(cartItemId), { method: "DELETE" });
   const updateQuantity = (cartItemId: string, quantity: number) => quantity <= 0
     ? removeFromCart(cartItemId)
-    : mutate(`cart/items/${cartItemId}`, { method: "PATCH", body: JSON.stringify({ quantity }) });
-  const clearCart = () => mutate("cart", { method: "DELETE" });
+    : mutate(ENDPOINT.CART.ITEM(cartItemId), { method: "PATCH", body: JSON.stringify({ quantity }) });
+  const clearCart = () => mutate(ENDPOINT.CART.GET, { method: "DELETE" });
 
   return <CartContext.Provider value={{ cartId, cart, summary, error, loading, addToCart, removeFromCart, updateQuantity, clearCart, refreshCart: loadCart, cartCount: summary.quantityTotal, cartTotal: summary.total }}>{children}</CartContext.Provider>;
 }

@@ -1,28 +1,36 @@
 /* =========================================================
-   HEADER
+   HEADER — left: navigation · centre: wordmark · right: actions
 ========================================================= */
 
 .siteHeader {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--background);
-  border-bottom: 1px solid var(--bordercolor);
+  background: var(--color-background);
+  border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .headerContainer {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 1.5rem;
+  gap: var(--spacing-6);
   width: 100%;
-  max-width: var(--maxwidth);
+  max-width: var(--container-width);
   margin: 0 auto;
-  padding: 1rem var(--gutter);
+  padding: var(--spacing-5) var(--container-padding);
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  justify-self: start;
 }
 
 .menuButton {
   display: none;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
   padding: 0;
@@ -30,8 +38,13 @@
   cursor: pointer;
 }
 
+.headerLogo {
+  display: block;
+  justify-self: center;
+}
+
 .headerLogo img {
-  width: 110px;
+  width: 120px;
   height: auto;
 }
 
@@ -42,22 +55,21 @@
 .headerNav {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 2.25rem;
+  gap: var(--spacing-8);
 }
 
 .navLink {
+  position: relative;
   display: inline-flex;
   align-items: center;
   height: 32px;
-  gap: 0.3rem;
   line-height: 1;
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.16em;
   font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--foreground);
-  padding-bottom: 2px;
-  border-bottom: 1px solid transparent;
+  /* text-transform: uppercase; */
+  color: var(--color-text-primary);
   cursor: pointer;
   list-style: none;
 }
@@ -66,9 +78,51 @@
   display: none;
 }
 
-.navLink:hover,
-.activeNav {
-  border-bottom-color: var(--primarycolor);
+/* Underline grows from the left on hover */
+.navLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  width: 100%;
+  height: 1px;
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--transition-base);
+}
+
+.navLink:hover::after,
+.activeNav::after,
+.megaDropdown[open] > .navLink::after {
+  transform: scaleX(1);
+}
+
+/* Sale: quietly set apart — accent tone and a tiny dot, no badge or colour flash */
+.saleLink {
+  color: var(--color-accent-dark);
+  padding-right: 0.7rem;
+}
+
+.saleLink::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  right: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+}
+
+.saleLink::after {
+  background: var(--color-accent-dark);
+  width: calc(100% - 0.7rem);
+}
+
+.saleDrawerLink {
+  font-style: italic;
+  color: var(--color-accent-dark);
 }
 
 /* =========================================================
@@ -94,37 +148,24 @@
   color: inherit;
 }
 
-.categoryPanel,
-.accountPanel,
-.searchPanel {
+.accountPanel {
   position: absolute;
-  top: calc(100% + 0.85rem);
+  top: calc(100% + var(--spacing-5));
   right: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: var(--spacing-3);
   min-width: 220px;
-  padding: 1.1rem 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--bordercolor);
-  font-size: 13px;
+  padding: var(--spacing-5);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  font-size: var(--font-size-sm);
+  animation: panelIn var(--transition-base) both;
 }
 
-.categoryPanel {
-  left: 0;
-  right: auto;
-}
-
-.categoryPanel a:hover,
 .accountPanel a:hover,
 .accountPanel button:hover {
-  color: #a2452f;
-}
-
-.panelFooterLink {
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--bordercolor);
-  color: var(--secondarycolor);
+  color: var(--color-accent-dark);
 }
 
 .accountPanel button {
@@ -137,35 +178,94 @@
   cursor: pointer;
 }
 
-.searchPanel {
-  flex-direction: row;
-  min-width: 320px;
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
-.searchPanel input {
-  flex: 1;
-  border: none;
-  border-bottom: 1px solid var(--bordercolor);
-  background: none;
-  padding: 0.35rem 0;
-  font: inherit;
-  color: inherit;
+/* =========================================================
+   MEGA MENU — full-width panel anchored to the header
+========================================================= */
+
+.megaDropdown {
+  position: static;
 }
 
-.searchPanel input:focus {
-  outline: none;
-  border-bottom-color: var(--foreground);
+.megaPanel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--color-background);
+  border-bottom: var(--border-width) solid var(--color-border);
+  animation: panelIn var(--transition-base) both;
 }
 
-.searchPanel button {
-  background: var(--foreground);
-  color: var(--background);
-  border: none;
-  padding: 0.45rem 0.9rem;
-  font-size: 11px;
-  letter-spacing: 0.12em;
+.megaInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: var(--spacing-8) var(--container-padding) var(--spacing-10);
+}
+
+.megaGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--spacing-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.megaCard {
+  display: block;
+}
+
+.megaImage {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+}
+
+.megaImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--transition-slow);
+}
+
+.megaCard:hover .megaImage img {
+  transform: scale(1.04);
+}
+
+.megaName {
+  display: block;
+  margin-top: var(--spacing-3);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  cursor: pointer;
+}
+
+.megaAll {
+  align-self: flex-start;
+  padding-bottom: 2px;
+  border-bottom: var(--border-width) solid var(--color-primary);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  transition: color var(--transition-fast);
+}
+
+.megaAll:hover {
+  color: var(--color-primary);
 }
 
 /* =========================================================
@@ -176,7 +276,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 1.25rem;
+  gap: var(--spacing-5);
 }
 
 .headerActions > *,
@@ -191,13 +291,19 @@
 .iconLink {
   position: relative;
   display: inline-flex;
+  transition: color var(--transition-fast);
+}
+
+.iconLink:hover,
+.iconSummary:hover {
+  color: var(--color-accent-dark);
 }
 
 .accountAvatar,
 .accountInitial {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
 }
 
 .accountAvatar {
@@ -207,10 +313,10 @@
 .accountInitial {
   display: grid;
   place-items: center;
-  background: var(--foreground);
-  color: var(--background);
-  font-size: 12px;
-  font-weight: 600;
+  background: var(--color-primary);
+  color: var(--color-background);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   line-height: 1;
 }
 
@@ -221,10 +327,10 @@
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
-  border-radius: 999px;
-  background: var(--primarycolor);
-  color: #fff;
-  font-size: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: 0.625rem;
   line-height: 16px;
   text-align: center;
 }
@@ -235,18 +341,28 @@
   right: -9px;
   width: 15px;
   height: 15px;
-  color: var(--primarycolor);
+  color: var(--color-primary);
 }
 
 /* =========================================================
-   MOBILE SIDEBAR
+   MOBILE DRAWER — always mounted so it can animate
 ========================================================= */
 
 .menuOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(20, 17, 14, 0.4);
   z-index: 60;
+  background: var(--color-overlay);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--transition-base),
+    visibility var(--transition-base);
+}
+
+.menuOverlay.open {
+  opacity: 1;
+  visibility: visible;
 }
 
 .sideMenu {
@@ -256,12 +372,22 @@
   z-index: 70;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  width: min(320px, 85vw);
+  gap: var(--spacing-8);
+  width: min(360px, 88vw);
   height: 100dvh;
-  padding: 1.25rem 1.5rem;
-  background: var(--background);
+  padding: var(--spacing-5) var(--spacing-6);
+  background: var(--color-background);
   overflow-y: auto;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform var(--transition-base),
+    visibility var(--transition-base);
+}
+
+.sideMenu.open {
+  transform: none;
+  visibility: visible;
 }
 
 .sideMenuHeader {
@@ -271,6 +397,11 @@
 }
 
 .sideMenuHeader button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -0.75rem;
   background: none;
   border: none;
   color: inherit;
@@ -280,35 +411,51 @@
 .sideSearch input {
   width: 100%;
   border: none;
-  border-bottom: 1px solid var(--bordercolor);
+  border-bottom: var(--border-width) solid var(--color-border-strong);
   background: none;
-  padding: 0.5rem 0;
+  padding: var(--spacing-3) 0;
   font: inherit;
   color: inherit;
+}
+
+.sideSearch input:focus {
+  outline: none;
+  border-bottom-color: var(--color-primary);
 }
 
 .sideMenuNav,
 .sideCategories {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: var(--spacing-2);
 }
 
 .sideMenuNav a {
-  font-family: var(--font-display);
-  font-size: 22px;
+  display: block;
+  padding-block: var(--spacing-2);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-3xl);
+  line-height: 1.2;
+}
+
+.sideCategories {
+  padding-top: var(--spacing-6);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .sideCategories a {
-  font-size: 14px;
-  color: var(--secondarycolor);
+  display: block;
+  padding-block: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
 }
 
 /* =========================================================
    RESPONSIVE
 ========================================================= */
 
-@media (max-width: 900px) {
+@media (max-width: 1023px) {
   .headerNav {
     display: none;
   }
@@ -317,26 +464,20 @@
     display: inline-flex;
   }
 
-  .headerLogo {
-    justify-self: center;
-  }
-
-  .searchPanel {
-    min-width: min(320px, 80vw);
-  }
-}
-
-/* Touch devices: 44px hit areas without changing how the icons look */
-@media (max-width: 900px) {
   .headerContainer {
-    gap: 0.5rem;
-    padding-block: 0.5rem;
+    gap: var(--spacing-2);
+    padding-block: var(--spacing-2);
+  }
+
+  .headerLogo img {
+    width: 96px;
   }
 
   .headerActions {
     gap: 0;
   }
 
+  /* 44px touch targets */
   .headerActions > *,
   .iconSummary,
   .iconLink,
@@ -347,7 +488,6 @@
   }
 
   .menuButton {
-    align-items: center;
     margin-left: -0.6rem;
   }
 
@@ -360,27 +500,26 @@
     right: 2px;
   }
 
-  /* The panel is wider than the space left of its icon, so pin it to the screen instead */
-  .searchPanel,
+  /* Pin panels to the screen so they never overflow it */
   .accountPanel {
     position: fixed;
     top: 4.25rem;
-    left: var(--gutter);
-    right: var(--gutter);
+    left: var(--container-padding);
+    right: var(--container-padding);
     min-width: 0;
   }
+}
 
-  .sideMenuHeader button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-right: -0.75rem;
+@media (max-width: 480px) {
+  /* Wishlist lives in the account/drawer flow on very small screens */
+  .headerActions > a[href="/wishlist"] {
+    display: none;
   }
+}
 
-  .sideMenuNav a,
-  .sideCategories a {
-    display: block;
-    padding-block: 0.4rem;
+@media (prefers-reduced-motion: reduce) {
+  .accountPanel,
+  .megaPanel {
+    animation: none;
   }
 }
