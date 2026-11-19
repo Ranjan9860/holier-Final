@@ -70,8 +70,6 @@ export default function Footer({ categories = [] }: { categories?: ApiCategory[]
         <p>© {new Date().getFullYear()} Holier. All rights reserved.</p>
         <p className={styles.notes}>
           <span>Discreet delivery across Nepal</span>
-          <span aria-hidden="true">·</span>
-          <span>Secure payment with eSewa</span>
         </p>
       </div>
     </footer>
