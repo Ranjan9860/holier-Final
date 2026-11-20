@@ -12,9 +12,9 @@ const source = readFileSync(new URL('./OrderCancellation.tsx', import.meta.url),
 const compiled = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS } }).outputText;
 class StorefrontError extends Error { constructor(message, errors = {}) { super(message); this.errors = errors; } }
 function load(client, hooks) {
-  const module = { exports: {} };
-  runInNewContext(compiled, { exports: module.exports, require: (name) => name === '@/lib/api/client' ? { storefrontRequest: client, StorefrontError } : name.endsWith('.css') ? { default: {} } : name === 'react' && hooks ? hooks : require(name) });
-  return module.exports.default;
+  const compiledModule = { exports: {} };
+  runInNewContext(compiled, { exports: compiledModule.exports, require: (name) => name === '@/lib/api/client' ? { storefrontRequest: client, StorefrontError } : name.endsWith('.css') ? { default: {} } : name === 'react' && hooks ? hooks : require(name) });
+  return compiledModule.exports.default;
 }
 function find(element, type) {
   if (!element || typeof element !== 'object') return;

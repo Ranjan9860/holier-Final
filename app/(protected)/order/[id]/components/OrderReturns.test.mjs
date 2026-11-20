@@ -12,10 +12,20 @@ const source = readFileSync(new URL('./OrderReturns.tsx', import.meta.url), 'utf
 const compiled = ts.transpileModule(source, { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS } }).outputText;
 class StorefrontError extends Error { constructor(message, errors = {}) { super(message); this.errors = errors; } }
 function load(client, hooks) {
-  const module = { exports: {} };
+  const compiledModule = { exports: {} };
   let key = 0;
-  runInNewContext(compiled, { exports: module.exports, crypto: { randomUUID: () => `request-${++key}` }, require: name => name === '@/lib/api/client' ? { storefrontRequest: client, StorefrontError } : name.endsWith('.css') ? { default: {} } : name === 'react' && hooks ? hooks : require(name) });
-  return module.exports.default;
+  runInNewContext(compiled, {
+    exports: compiledModule.exports,
+    crypto: { randomUUID: () => `request-${++key}` },
+    require(name) {
+      if (name === '@/lib/api/client') return { storefrontRequest: client, StorefrontError };
+      if (name === '@/utils/date') return { formatDate: String };
+      if (name.endsWith('.css')) return { default: {} };
+      if (name === 'react' && hooks) return hooks;
+      return require(name);
+    },
+  });
+  return compiledModule.exports.default;
 }
 function findAll(element, type) {
   if (!element || typeof element !== 'object') return [];
