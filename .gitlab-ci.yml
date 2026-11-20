@@ -1,0 +1,101 @@
+workflow:
+  auto_cancel:
+    on_new_commit: interruptible
+  rules:
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH == $DEPLOY_BRANCH'
+    - when: never
+
+stages:
+  - verify
+  - build
+  - deploy
+
+default:
+  interruptible: true
+
+verify:
+  stage: verify
+  image: node:22-bookworm-slim
+  tags:
+    - ai-oracle
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store/
+  before_script:
+    - npm install --global "$(node -p 'require("./package.json").packageManager')"
+    - pnpm install --frozen-lockfile --store-dir .pnpm-store
+  script:
+    - pnpm exec next typegen
+    - pnpm exec tsc --noEmit
+    - pnpm run lint
+
+build:
+  stage: build
+  image: docker:27.5.1-cli
+  tags:
+    - ai-oracle
+  needs:
+    - verify
+  before_script:
+    - export DOCKER_CONFIG="$(mktemp -d)"
+    - trap 'docker buildx rm "holier-$CI_JOB_ID" >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+    - docker buildx create --name "holier-$CI_JOB_ID" --driver docker-container --use
+    - printf '%s' "$CI_REGISTRY_PASSWORD" | docker login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - >-
+      docker buildx build
+      --platform linux/amd64
+      --pull
+      --cache-from type=registry,ref="$CI_REGISTRY_IMAGE:buildcache"
+      --cache-to type=registry,ref="$CI_REGISTRY_IMAGE:buildcache",mode=max
+      --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+      --push
+      .
+
+deploy:
+  stage: deploy
+  tags:
+    - ai-shared-shell
+  needs:
+    - build
+  resource_group: holier-production
+  interruptible: false
+  environment:
+    name: production
+    url: https://holierofficial.com
+  script:
+    - test -n "$SHOST" && test -n "$DEPLOY_DIR" && test -s "$PRODUCTION_ENV"
+    - >-
+      ssh -o BatchMode=yes "$SHOST"
+      "cd '$DEPLOY_DIR' &&
+      test -e .git &&
+      test -z \"\$(git status --porcelain)\" &&
+      git fetch --prune origin '$DEPLOY_BRANCH' &&
+      git checkout --detach '$CI_COMMIT_SHA' &&
+      docker network inspect web >/dev/null"
+    - >-
+      ssh -o BatchMode=yes "$SHOST"
+      "cd '$DEPLOY_DIR' && umask 077 &&
+      tmp=\$(mktemp .env.XXXXXX) &&
+      if cat > \"\$tmp\"; then mv -f \"\$tmp\" .env; else rm -f \"\$tmp\"; exit 1; fi"
+      < "$PRODUCTION_ENV"
+    - >-
+      printf '%s' "$CI_REGISTRY_PASSWORD" | ssh -o BatchMode=yes "$SHOST"
+      "cd '$DEPLOY_DIR' &&
+      export DOCKER_CONFIG=\$(mktemp -d) &&
+      trap 'rm -rf \"\$DOCKER_CONFIG\"' EXIT &&
+      docker login --username '$CI_REGISTRY_USER' --password-stdin '$CI_REGISTRY' &&
+      export IMAGE='$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA' &&
+      previous_container=\$(docker compose ps -a -q holier) &&
+      previous_image= &&
+      if [ -n \"\$previous_container\" ]; then
+        previous_image=\$(docker inspect --format '{{.Config.Image}}' \"\$previous_container\") || exit 1;
+      fi &&
+      docker compose pull holier &&
+      docker compose up -d --no-build --wait --wait-timeout 180 holier &&
+      if [ -n \"\$previous_image\" ] && [ \"\$previous_image\" != \"\$IMAGE\" ]; then
+        docker image rm \"\$previous_image\" || true;
+      fi"

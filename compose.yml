@@ -1,0 +1,53 @@
+services:
+  holier:
+    platform: linux/amd64
+    image: "${IMAGE:-}"
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    networks:
+      - web
+    labels:
+      - "traefik.enable=true"
+
+      # Main HTTPS router
+      - 'traefik.http.routers.holier.rule=Host(`holierofficial.com`)'
+      - "traefik.http.routers.holier.entrypoints=websecure"
+      - "traefik.http.routers.holier.tls=true"
+      - "traefik.http.routers.holier.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.holier.service=holier"
+      - "traefik.http.services.holier.loadbalancer.server.port=3000"
+
+      # HTTP to HTTPS for both hostnames
+      - 'traefik.http.routers.holier-http.rule=Host(`holierofficial.com`) || Host(`www.holierofficial.com`)'
+      - "traefik.http.routers.holier-http.entrypoints=web"
+      - "traefik.http.routers.holier-http.service=holier"
+      - "traefik.http.routers.holier-http.middlewares=holier-https"
+      - "traefik.http.middlewares.holier-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.holier-https.redirectscheme.permanent=true"
+
+      # WWW to canonical host
+      - 'traefik.http.routers.holier-www.rule=Host(`www.holierofficial.com`)'
+      - "traefik.http.routers.holier-www.entrypoints=websecure"
+      - "traefik.http.routers.holier-www.tls=true"
+      - "traefik.http.routers.holier-www.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.holier-www.service=holier"
+      - "traefik.http.routers.holier-www.middlewares=holier-headers,holier-canonical"
+      - 'traefik.http.middlewares.holier-canonical.redirectregex.regex=^https://[^/]+/(.*)$'
+      - 'traefik.http.middlewares.holier-canonical.redirectregex.replacement=https://holierofficial.com/$$1'
+      - "traefik.http.middlewares.holier-canonical.redirectregex.permanent=true"
+
+      # HTTPS response headers
+      - "traefik.http.routers.holier.middlewares=holier-headers"
+      - "traefik.http.middlewares.holier-headers.headers.contentSecurityPolicy=upgrade-insecure-requests"
+      - "traefik.http.middlewares.holier-headers.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.holier-headers.headers.stsIncludeSubdomains=true"
+      - "traefik.http.middlewares.holier-headers.headers.stsPreload=true"
+      - "traefik.http.middlewares.holier-headers.headers.forceSTSHeader=true"
+      - "traefik.http.middlewares.holier-headers.headers.customResponseHeaders.X-Frame-Options=SAMEORIGIN"
+      - "traefik.http.middlewares.holier-headers.headers.contentTypeNosniff=true"
+
+networks:
+  web:
+    external: true
+    name: web
