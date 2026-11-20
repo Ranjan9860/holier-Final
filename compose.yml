@@ -1,6 +1,7 @@
 services:
   holier:
     platform: linux/amd64
+    container_name: holier_web
     image: "${IMAGE:-}"
     build: .
     restart: unless-stopped
