@@ -35,7 +35,7 @@ function readBuyNow(): BuyNowItem | null {
 }
 
 export default function Checkout() {
-  const { customer } = useAuth();
+  const { customer, emailUnverified } = useAuth();
   const { cart, summary, loading: cartLoading, refreshCart } = useCart();
   const router = useRouter();
   const [buyNow] = useState<BuyNowItem | null>(readBuyNow);
@@ -70,8 +70,8 @@ export default function Checkout() {
     ]);
     setPayments(paymentPayload.data); setLocations(locationPayload.data);
     setPaymentId((current) => current || paymentPayload.data[0]?.id || "");
-    if (customer) await loadAddresses();
-  }, [customer, loadAddresses]);
+    if (customer && !emailUnverified) await loadAddresses();
+  }, [customer, emailUnverified, loadAddresses]);
   useEffect(() => {
     // Checkout choices come from tenant configuration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -182,7 +182,8 @@ export default function Checkout() {
       <div className={styles.totalArea}><div className={styles.totalRow}><span>Subtotal (excl. VAT)</span><strong>Rs. {orderSubtotal.toLocaleString()}</strong></div>{orderDiscount > 0 && <div className={styles.totalRow}><span>Discount</span><strong>- Rs. {orderDiscount.toLocaleString()}</strong></div>}<div className={styles.totalRow}><span>VAT</span><strong>Rs. {orderTax.toLocaleString()}</strong></div><div className={styles.totalRow}><span>Shipment</span><strong>Rs. {shippingCharge.toLocaleString()}</strong></div><div className={styles.grandTotal}><span>Total</span><strong>Rs. {(orderTotal + shippingCharge).toLocaleString()}</strong></div></div>
     </div><div className={styles.paymentBox}><div className={styles.orderHeading}><h2>Payment method</h2></div>
       <div className={styles.paymentGrid}>{payments.map((payment) => <button key={payment.id} type="button" className={`${styles.paymentOption} ${paymentId === payment.id ? styles.activePayment : ""}`} onClick={() => setPaymentId(payment.id)}>{payment.payment_mode_name}</button>)}</div>
-      <button type="submit" className={styles.placeOrderButton} disabled={pending || !paymentId || (customer ? !shippingId || (!sameAsShipping && !billingId) : !locationId)}>{pending ? "Placing order…" : "Place Order"}</button>
+      {emailUnverified && <p role="alert" className={styles.errorText}>Verify your email to place your order. We sent a link to {customer?.email}.</p>}
+      <button type="submit" className={styles.placeOrderButton} disabled={pending || emailUnverified || !paymentId || (customer ? !shippingId || (!sameAsShipping && !billingId) : !locationId)}>{pending ? "Placing order…" : "Place Order"}</button>
     </div></div></div></form>
     {pickerTarget && <dialog className={styles.modal} aria-labelledby="address-picker-title" ref={(el) => { if (el && !el.open) { el.showModal(); el.querySelector<HTMLElement>("[class*=addressOption]")?.focus(); } }} onClose={() => setPicker(null)} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className={styles.modalHeading}><h3 id="address-picker-title">Choose {pickerTarget} address</h3><button type="button" className={styles.modalClose} aria-label="Close" onClick={(event) => event.currentTarget.closest("dialog")?.close()}>×</button></div>

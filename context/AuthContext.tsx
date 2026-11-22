@@ -5,10 +5,10 @@ import { storefrontRequest } from "@/lib/api/client";
 import ENDPOINT from "@/services/endpoints";
 import { STORAGE_KEY } from "@/constants/storage-key";
 
-export type Customer = { id: string; name: string; email: string; phone?: string | null; image?: string | null; gender?: string | null };
+export type Customer = { id: string; name: string; email: string; phone?: string | null; image?: string | null; gender?: string | null; email_verified_at?: string | null };
 type Credentials = { email: string; password: string; remember_me?: boolean };
 type AuthContextType = {
-  customer: Customer | null; loading: boolean; notice: string;
+  customer: Customer | null; loading: boolean; notice: string; emailUnverified: boolean;
   login: (credentials: Credentials) => Promise<void>;
   register: (details: Credentials & { name: string }) => Promise<void>;
   logout: () => Promise<void>;
@@ -17,6 +17,8 @@ type AuthContextType = {
   socialLogin: (provider: "google") => Promise<void>;
   exchangeSocialCode: (code: string) => Promise<void>;
   refreshCustomer: () => Promise<void>;
+  verifyEmail: (details: { id: string; expires: string; signature: string }) => Promise<string>;
+  resendVerification: () => Promise<string>;
 };
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const AUTH_MARKER = STORAGE_KEY.AUTH_MARKER;
@@ -89,7 +91,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
   const exchangeSocialCode = async (code: string) => acceptAuth(await storefrontRequest(ENDPOINT.AUTH.SOCIAL_EXCHANGE, { method: "POST", body: JSON.stringify({ code }) }));
 
-  return <AuthContext.Provider value={{ customer, loading, notice, login, register, logout, forgotPassword, resetPassword, socialLogin, exchangeSocialCode, refreshCustomer }}>{children}</AuthContext.Provider>;
+  const verifyEmail: AuthContextType["verifyEmail"] = async (details) => {
+    const { message } = await storefrontRequest<{ message: string }>(ENDPOINT.AUTH.VERIFY_EMAIL, { method: "POST", body: JSON.stringify(details) });
+    if (localStorage.getItem(AUTH_MARKER)) await refreshCustomer();
+    return message;
+  };
+  const resendVerification = async () => (await storefrontRequest<{ message: string }>(ENDPOINT.AUTH.RESEND_VERIFICATION, { method: "POST" })).message;
+  const emailUnverified = customer?.email_verified_at === null;
+
+  return <AuthContext.Provider value={{ customer, loading, notice, emailUnverified, login, register, logout, forgotPassword, resetPassword, socialLogin, exchangeSocialCode, refreshCustomer, verifyEmail, resendVerification }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

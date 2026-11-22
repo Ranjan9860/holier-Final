@@ -40,6 +40,8 @@ const ENDPOINT = {
     RESET_PASSWORD: "customer/reset-password",
     SOCIAL_REDIRECT: (provider: string) => `customer/auth/redirect/${provider}`,
     SOCIAL_EXCHANGE: "customer/auth/exchange",
+    VERIFY_EMAIL: "customer/email/verify",
+    RESEND_VERIFICATION: "customer/email/resend",
   },
 
   CUSTOMER: {

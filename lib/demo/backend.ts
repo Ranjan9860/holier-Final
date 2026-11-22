@@ -13,7 +13,7 @@ export const isDemoMode = () => process.env.DEMO_MODE === "true";
 
 type Body = Record<string, unknown>;
 type CartLine = { id: string; product_id: string; variant_id?: string; quantity: number };
-type Customer = { id: string; name: string; email: string; phone: string | null; image: string | null; gender: string | null };
+type Customer = { id: string; name: string; email: string; phone: string | null; image: string | null; gender: string | null; email_verified_at: string | null };
 type ReturnReq = { id: string; status: string; reason: string; notes: string | null; requested_resolution: "refund" | "exchange"; resolution_note?: string; requested_at: string; can_withdraw: boolean; items: Array<{ sale_item_id: string; name: string; unit: string; requested_quantity: number; approved_quantity?: number | null; received_quantity?: number | null }> };
 type OrderItem = { sale_item_id: string; product_id: string; variant_id?: string; name: string; quantity: number };
 type Order = {
@@ -55,7 +55,7 @@ function seed(): Store {
   ];
   orders.forEach((o) => { o.total_amount = o.items.reduce((sum, i) => sum + unitPrice(i.product_id, i.variant_id).effective * i.quantity, 0) + 100; });
   return {
-    customer: { id: "cust-1", name: "Demo Customer", email: "demo@holier.test", phone: "9800000000", image: null, gender: null },
+    customer: { id: "cust-1", name: "Demo Customer", email: "demo@holier.test", phone: "9800000000", image: null, gender: null, email_verified_at: "2026-01-01T00:00:00Z" },
     cart: [], addresses: [home], orders, reviews: {}, seq: 100,
     wishlist: [
       { id: "wl-1", product_id: "p-dahlia-set", product_variant_id: null },
@@ -285,6 +285,7 @@ function route(request: Request, path: string[], body: Body): Response {
     if (b === "register") s.customer = { ...s.customer, name: String(body.name || "Demo Customer"), email };
     return signedIn();
   }
+  if (a === "customer" && b === "email") return ok({ message: c === "verify" ? "Email verified successfully." : "Verification email sent." });
   if (a === "customer" && b === "logout") return ok({ message: "Logged out." }, 200, { "set-cookie": `${SESSION}=; Path=/; Max-Age=0` });
   if (a === "customer" && ["forgot-password", "reset-password"].includes(b)) return ok({ message: "Demo mode: password email skipped." });
   if (a === "customer" && b === "auth") return c === "redirect" ? fail("Google sign-in is disabled in demo mode.", 400) : signedIn();

@@ -12,6 +12,7 @@ import type { ApiCategory } from "@/types/api";
 
 import SearchOverlay from "@/components/Search/SearchOverlay";
 
+import VerifyEmailNotice from "@/components/VerifyEmailNotice/VerifyEmailNotice";
 import styles from "./Navbar.module.css";
 
 import {
@@ -320,6 +321,7 @@ export default function Navbar({ categories, hasSale }: NavbarProps) {
           )}
         </aside>
       </>
+      <VerifyEmailNotice />
     </header>
   );
 }

@@ -32,13 +32,13 @@ type OrdersPage = { data: Order[]; meta?: { current_page?: number; last_page?: n
 type Tab = "profile" | "addresses" | "orders" | "security";
 
 export default function AccountDashboard({ initialTab = "profile" }: { initialTab?: Tab }) {
-  const { customer, loading, notice, refreshCustomer } = useAuth();
+  const { customer, loading, notice, emailUnverified, refreshCustomer } = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>(initialTab);
   const [editingAddress, setEditingAddress] = useState<Address | "new" | null>(null);
   const [page, setPage] = useState(1);
-  const enabled = Boolean(customer);
+  const enabled = Boolean(customer) && !emailUnverified;
 
   const addressesQuery = useGlobalQuery<{ data: Address[] }>({ queryKey: [QUERY_KEY.ADDRESSES], url: ENDPOINT.CUSTOMER.ADDRESSES, enabled });
   const locationsQuery = useGlobalQuery<{ data: ShippingLocation[] }>({ queryKey: [QUERY_KEY.SHIPPING_LOCATIONS], url: ENDPOINT.SHIPPING.LOCATIONS, enabled });
@@ -135,7 +135,9 @@ export default function AccountDashboard({ initialTab = "profile" }: { initialTa
         <div className={`${styles.actions} ${styles.fullWidth}`}><button className={styles.primaryButton} disabled={pending}>Save profile</button></div>
       </form></section>}
 
-      {tab === "addresses" && <section className={styles.section}>
+      {emailUnverified && (tab === "addresses" || tab === "orders") && <section className={styles.section}><p role="status" className={styles.notice}>Verify your email to view your {tab}.</p></section>}
+
+      {tab === "addresses" && !emailUnverified && <section className={styles.section}>
         <div className={styles.sectionHeading}><h2>Addresses</h2><button type="button" className={styles.secondaryButton} onClick={() => setEditingAddress("new")}>Add address</button></div>
         {addresses.length === 0 ? <EmptyState {...EMPTY_STATE.ADDRESSES} actionLabel="Add address" action={<button type="button" className={styles.secondaryButton} onClick={() => setEditingAddress("new")}>Add address</button>} /> : <div className={styles.addressGrid}>{addresses.map((address) => <article key={address.id} className={styles.addressCard}>
           <h3>{address.label || "Address"}</h3><p>{address.name} · {address.phone}</p><p>{address.addresses?.[0]?.address}{address.addresses?.[0]?.landmark ? `, ${address.addresses[0].landmark}` : ""}</p>
@@ -148,7 +150,7 @@ export default function AccountDashboard({ initialTab = "profile" }: { initialTa
         {editingAddress && <AddressModal editing={editingAddress} locations={locations} defaultName={customer.name} defaultPhone={customer.phone || ""} onClose={() => setEditingAddress(null)} onSaved={loadAddresses} />}
       </section>}
 
-      {tab === "orders" && <section className={styles.section}><div className={styles.sectionHeading}><div><span className="eyebrow">Purchase history</span><h2>Orders</h2></div><span className={styles.orderCount}>{orders.length} shown</span></div>
+      {tab === "orders" && !emailUnverified && <section className={styles.section}><div className={styles.sectionHeading}><div><span className="eyebrow">Purchase history</span><h2>Orders</h2></div><span className={styles.orderCount}>{orders.length} shown</span></div>
         {orders.length === 0 ? <EmptyState {...EMPTY_STATE.ORDERS} actionLabel="Start shopping" actionHref="/shop" /> : <div className={styles.orderList}>{orders.map((order) => <Link href={`/order/${order.id}`} key={order.id} className={styles.orderRow}>
           <div className={styles.orderIdentity}><span>Order</span><strong>{order.order_number}</strong></div>
           <div className={styles.orderFact}><span>Placed</span><time dateTime={order.order_date}>{formatDate(order.order_date)}</time></div>

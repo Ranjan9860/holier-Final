@@ -67,7 +67,7 @@ export default function AuthForm({ returnTo }: { returnTo: string }) {
           email: values.email,
           password: values.password,
         });
-      router.replace(returnTo);
+      router.replace(isLogin ? returnTo : `/verify-email/sent?returnTo=${encodeURIComponent(returnTo)}`);
     } catch (reason) {
       toast.error(
         applyServerErrors(reason, setError, ["email", "password", "firstName", "lastName"], "Authentication failed."),

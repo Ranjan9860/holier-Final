@@ -4,10 +4,12 @@ export type { TokenKind };
 
 export class StorefrontError extends Error {
   readonly errors: Record<string, string[]>;
+  readonly code?: string;
 
-  constructor(message: string, errors: Record<string, string[]> = {}) {
+  constructor(message: string, errors: Record<string, string[]> = {}, code?: string) {
     super(message);
     this.errors = errors;
+    this.code = code;
   }
 }
 
@@ -80,8 +82,8 @@ async function runStorefrontRequest<T>(
     if (xsrf) headers.set("X-XSRF-TOKEN", xsrf);
     response = await fetch(`/api/${path}`, { ...init, headers, credentials: "include" });
   }
-  const payload = await response.json().catch(() => ({})) as { message?: string; errors?: Record<string, string[]>; meta?: Record<string, string> };
-  if (!response.ok) throw new StorefrontError(payload.message || `Request failed (${response.status}).`, payload.errors);
+  const payload = await response.json().catch(() => ({})) as { message?: string; code?: string; errors?: Record<string, string[]>; meta?: Record<string, string> };
+  if (!response.ok) throw new StorefrontError(payload.message || `Request failed (${response.status}).`, payload.errors, payload.code);
   if (tokenKind) {
     const config = TOKEN_CONFIG[tokenKind];
     const token = payload.meta?.[config.meta];
