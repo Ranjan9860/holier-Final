@@ -13,7 +13,8 @@ async function proxy(
   }
 
   const incoming = new URL(request.url);
-  const target = new URL(`${baseUrl}/${path.map(encodeURIComponent).join("/")}`);
+  const upstreamPath = path[0] === "v1" ? path.slice(1) : path;
+  const target = new URL(`${baseUrl}/${upstreamPath.map(encodeURIComponent).join("/")}`);
   target.search = incoming.search;
 
   const headers = new Headers({
