@@ -36,8 +36,8 @@ function seed(): Store {
   const loc = shippingLocations[0];
   const home: Address = {
     id: "addr-1", name: "Demo Customer", phone: "9800000000", label: "home", billing_default: true, shipping_default: true,
-    full_address: `Thamel Marg 12, ${loc.province.name}, ${loc.name}`,
-    addresses: [{ province_id: loc.province.id, district_id: loc.district.id, area_code: loc.area_code, address: "Thamel Marg 12", landmark: "Near Garden of Dreams" }],
+    full_address: `Near Garden of Dreams, Thamel Marg 12, ${loc.label}`,
+    addresses: [{ shipping_location_id: loc.id, location_label: loc.label, address: "Thamel Marg 12", landmark: "Near Garden of Dreams" }],
   };
   const a: Addr = { name: home.name, phone: home.phone, address: home.full_address };
   const line = (n: number, product_id: string, variant: number, quantity: number): OrderItem => ({
@@ -220,16 +220,19 @@ function createOrder(s: Store, body: Body, guest: boolean) {
   if (guest) {
     for (const field of ["name", "email", "phone"]) if (!body[field]) return fail(`The ${field} field is required.`, 422, { [field]: [`The ${field} field is required.`] });
     const part = ((body.shipping_address as Body).addresses as Body[])[0];
-    const loc = shippingLocations.find((l) => l.province.id === part.province_id && l.area_code === part.area_code);
+    const loc = shippingLocations.find((l) => l.id === part.shipping_location_id);
+    if (!loc) return fail("Please choose your delivery location again.", 422, { shipping_location_id: ["Please choose your delivery location again."] });
     if (!part.address) return fail("The address field is required.", 422, { address: ["The address field is required."] });
-    address = { name: String(body.name), phone: String(body.phone), address: `${part.address}, ${loc?.name ?? ""}` };
-    charge = loc?.charge ?? 0;
+    address = { name: String(body.name), phone: String(body.phone), address: [part.landmark, part.address, loc.label].filter(Boolean).join(", ") };
+    charge = loc.charge;
   } else {
     const saved = s.addresses.find((a) => a.id === body.shipping_address_id);
     if (!saved) return fail("Choose a shipping address.");
     const part = saved.addresses[0];
     address = { name: saved.name, phone: saved.phone, address: saved.full_address };
-    charge = shippingLocations.find((l) => l.province.id === part.province_id && l.area_code === part.area_code)?.charge ?? 0;
+    const loc = shippingLocations.find((l) => l.id === part.shipping_location_id);
+    if (!loc) return fail("Please choose your delivery location again.", 422, { shipping_location_id: ["Please choose your delivery location again."] });
+    charge = loc.charge;
   }
   const n = s.orders.length + 1;
   const items = lines.map((l, i): OrderItem => ({ sale_item_id: `si-n${n}-${i}`, product_id: l.product_id, variant_id: l.variant_id, name: productById(l.product_id)!.product_name, quantity: l.quantity }));
@@ -276,7 +279,17 @@ function route(request: Request, path: string[], body: Body): Response {
   if (a === "flash-sales" && b === "active") return ok(activeFlashSales(q));
 
   // checkout configuration
-  if (a === "shipping" && b === "addresses") return ok({ data: shippingLocations });
+  if (a === "shipping" && b === "addresses") {
+    const search = (q.get("search") ?? "").toLowerCase();
+    const matches = shippingLocations.filter((l) => l.label.toLowerCase().includes(search));
+    const page = Math.max(1, Number(q.get("page")) || 1);
+    return ok({ data: matches.slice((page - 1) * 50, page * 50).map(({ id, label }) => ({ id, label })), meta: { current_page: page, per_page: 50, total: matches.length } });
+  }
+  if (a === "shipping" && b === "charge" && method === "POST") {
+    const loc = shippingLocations.find((l) => l.id === body.shipping_location_id);
+    if (!loc) return fail("Please choose your delivery location again.", 422, { shipping_location_id: ["Please choose your delivery location again."] });
+    return ok({ data: { charge: loc.charge, courier: "own_delivery", source: "fixed" } });
+  }
   if (a === "customer" && b === "payment-methods") return ok({ data: paymentMethods });
 
   // auth
@@ -360,8 +373,9 @@ function route(request: Request, path: string[], body: Body): Response {
     if (method === "DELETE") { s.addresses = s.addresses.filter((x) => x.id !== c); return ok({ message: "Address deleted." }); }
     for (const field of ["name", "phone"]) if (!body[field]) return fail(`The ${field} field is required.`, 422, { [field]: [`The ${field} field is required.`] });
     const part = (body.addresses as Array<Record<string, unknown>>)[0];
-    const loc = shippingLocations.find((l) => l.province.id === part.province_id && l.area_code === part.area_code);
-    const saved: Address = { id: c || nextId("addr"), name: String(body.name), phone: String(body.phone), label: String(body.label || "home"), billing_default: !!body.billing_default, shipping_default: !!body.shipping_default, full_address: `${part.address}, ${loc?.province.name ?? ""}, ${loc?.name ?? ""}`, addresses: [part] };
+    const loc = shippingLocations.find((l) => l.id === part.shipping_location_id);
+    if (!loc) return fail("Please choose your delivery location again.", 422, { "addresses.0.shipping_location_id": ["Please choose your delivery location again."] });
+    const saved: Address = { id: c || nextId("addr"), name: String(body.name), phone: String(body.phone), label: String(body.label || "home"), billing_default: !!body.billing_default, shipping_default: !!body.shipping_default, full_address: [part.landmark, part.address, loc.label].filter(Boolean).join(", "), addresses: [{ ...part, location_label: loc.label }] };
     if (saved.billing_default) s.addresses.forEach((x) => (x.billing_default = false));
     if (saved.shipping_default) s.addresses.forEach((x) => (x.shipping_default = false));
     s.addresses = c ? s.addresses.map((x) => (x.id === c ? saved : x)) : [...s.addresses, saved];

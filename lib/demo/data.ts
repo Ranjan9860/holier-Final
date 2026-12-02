@@ -126,10 +126,10 @@ export function flashSale(): { sale: ApiFlashSale; items: Array<{ id: string; pr
 
 // ---- Shipping / checkout configuration ----
 export const shippingLocations = [
-  { id: "loc-ktm", province: { id: "prov-3", name: "Bagmati" }, district: { id: "dist-ktm", name: "Kathmandu" }, area_code: "KTM-VALLEY", name: "Kathmandu Valley", charge: 100 },
-  { id: "loc-lal", province: { id: "prov-3", name: "Bagmati" }, district: { id: "dist-lal", name: "Lalitpur" }, area_code: "LAL-VALLEY", name: "Lalitpur", charge: 100 },
-  { id: "loc-pkr", province: { id: "prov-4", name: "Gandaki" }, district: { id: "dist-kas", name: "Kaski" }, area_code: "PKR", name: "Pokhara", charge: 200 },
-  { id: "loc-brt", province: { id: "prov-1", name: "Koshi" }, district: { id: "dist-mor", name: "Morang" }, area_code: "BRT", name: "Biratnagar", charge: 250 },
+  { id: "loc-ktm", label: "Inside Ring Road, Kathmandu Valley", charge: 100 },
+  { id: "loc-lal", label: "Lalitpur, Bagmati", charge: 100 },
+  { id: "loc-pkr", label: "Pokhara, Gandaki", charge: 200 },
+  { id: "loc-brt", label: "Biratnagar, Koshi", charge: 250 },
 ];
 
 export const paymentMethods = [

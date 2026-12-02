@@ -5,7 +5,7 @@ export const addressSchema = z.object({
   name: baseSchema.required("Name"),
   phone: baseSchema.phone(),
   label: baseSchema.required("Label"),
-  location_id: baseSchema.required("Delivery location"),
+  shipping_location_id: baseSchema.required("Delivery location"),
   address: baseSchema.required("Street address"),
   landmark: z.string().trim(),
   billing_default: z.boolean(),

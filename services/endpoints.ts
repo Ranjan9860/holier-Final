@@ -53,7 +53,8 @@ const ENDPOINT = {
   },
 
   SHIPPING: {
-    LOCATIONS: "shipping/addresses",
+    LOCATIONS: (params?: { search?: string; page?: number }) => buildQuery("shipping/addresses", params),
+    CHARGE: "shipping/charge",
   },
 
   ORDERS: {

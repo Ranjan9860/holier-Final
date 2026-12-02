@@ -11,5 +11,4 @@ export const QUERY_KEY = {
   ORDERS: "orders",
   ORDER: "order",
   PAYMENT_METHODS: "payment-methods",
-  SHIPPING_LOCATIONS: "shipping-locations",
 } as const;

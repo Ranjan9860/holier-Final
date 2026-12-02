@@ -40,7 +40,7 @@ flowchart LR
 | Cart | `GET/DELETE /cart`, item add/update/delete, `POST /cart/merge` | `localStorage` only |
 | Wishlist | `GET /wishlist`, add/remove, move to cart, merge | In-memory IDs only |
 | Customer | Auth/recovery/social exchange, profile, password, addresses, payment methods, logout | Placeholder/static UI |
-| Shipping | `GET /shipping/addresses` with configured locations and charges | Hard-coded delivery copy |
+| Shipping | `GET /shipping/addresses` (searchable, 50 per page, `id` and `label` only) and `POST /shipping/charge` (live quote for a location and items) | Hard-coded delivery copy |
 | Orders | Authenticated list/create/detail; guest create and token-protected lookup | Fixture history; fake checkout success |
 | Promotions | `GET /flash-sales/active`; promotion summary in product resources | Static sale content |
 | Coupons | No active storefront route found | Misleading coupon input |
@@ -93,7 +93,7 @@ Done when cart and wishlist survive refresh, merge after login without duplicate
 - [x] Replace alerts/logs with pending states, field errors, backend messages, and navigation.
 - [x] Implement profile update, password change, and confirmed account deletion.
 - [x] Load and delete customer addresses.
-- [x] Add/edit addresses and select billing/shipping defaults using `GET /shipping/addresses` location IDs.
+- [x] Add/edit addresses and select billing/shipping defaults. The delivery location is picked with a searchable, paginated `GET /shipping/addresses` list and stored as `shipping_location_id`.
 - [x] Load paginated order history and add `/order/[id]` for authenticated order detail.
 - [ ] Include order items in `GET /order/{id}`; the backend detail query currently does not load `orderItems`.
 - [x] Load the real wishlist in the account dashboard.
@@ -105,7 +105,7 @@ Done when `data/account.ts` is unused at runtime and customers see only their ba
 ## Phase 4: checkout and confirmation
 
 - [x] Load payment methods from `GET /customer/payment-methods`.
-- [x] Load shipping locations/charges from `GET /shipping/addresses`.
+- [x] Search delivery locations with `GET /shipping/addresses` and quote the delivery charge live with `POST /shipping/charge` for the chosen location and cart items.
 - [x] Submit authenticated checkout with billing address, shipping address, and payment method IDs.
 - [x] Submit guest checkout with contact/address objects, payment method ID, and guest cart token.
 - [x] Reprice immediately before submission; show validation, stock, payment, and network errors.

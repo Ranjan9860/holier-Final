@@ -23,7 +23,7 @@ import ENDPOINT from "@/services/endpoints";
 import { applyServerErrors } from "@/utils/form";
 import EmptyState from "@/components/ui/shared/EmptyState";
 import ListPagination from "@/components/ui/shared/ListPagination";
-import AddressModal, { type Address, type ShippingLocation } from "./AddressModal";
+import AddressModal, { type Address } from "./AddressModal";
 import PageLoader from "@/components/PageLoader";
 import styles from "./AccountDashboard.module.css";
 
@@ -41,7 +41,6 @@ export default function AccountDashboard({ initialTab = "profile" }: { initialTa
   const enabled = Boolean(customer) && !emailUnverified;
 
   const addressesQuery = useGlobalQuery<{ data: Address[] }>({ queryKey: [QUERY_KEY.ADDRESSES], url: ENDPOINT.CUSTOMER.ADDRESSES, enabled });
-  const locationsQuery = useGlobalQuery<{ data: ShippingLocation[] }>({ queryKey: [QUERY_KEY.SHIPPING_LOCATIONS], url: ENDPOINT.SHIPPING.LOCATIONS, enabled });
   const ordersQuery = useGlobalQuery<OrdersPage>({
     queryKey: [QUERY_KEY.ORDERS, page],
     url: ENDPOINT.ORDERS.LIST({ page }),
@@ -49,11 +48,10 @@ export default function AccountDashboard({ initialTab = "profile" }: { initialTa
     keepPrevious: true,
   });
   const addresses = addressesQuery.data?.data ?? [];
-  const locations = locationsQuery.data?.data ?? [];
   const orders = ordersQuery.data?.data ?? [];
   const lastPage = ordersQuery.data?.meta?.last_page || 1;
   const currentPage = ordersQuery.data?.meta?.current_page || page;
-  const loadError = addressesQuery.error || locationsQuery.error || ordersQuery.error;
+  const loadError = addressesQuery.error || ordersQuery.error;
   const loadAddresses = () => queryClient.invalidateQueries({ queryKey: [QUERY_KEY.ADDRESSES] });
 
   useEffect(() => {
@@ -140,14 +138,14 @@ export default function AccountDashboard({ initialTab = "profile" }: { initialTa
       {tab === "addresses" && !emailUnverified && <section className={styles.section}>
         <div className={styles.sectionHeading}><h2>Addresses</h2><button type="button" className={styles.secondaryButton} onClick={() => setEditingAddress("new")}>Add address</button></div>
         {addresses.length === 0 ? <EmptyState {...EMPTY_STATE.ADDRESSES} actionLabel="Add address" action={<button type="button" className={styles.secondaryButton} onClick={() => setEditingAddress("new")}>Add address</button>} /> : <div className={styles.addressGrid}>{addresses.map((address) => <article key={address.id} className={styles.addressCard}>
-          <h3>{address.label || "Address"}</h3><p>{address.name} · {address.phone}</p><p>{address.addresses?.[0]?.address}{address.addresses?.[0]?.landmark ? `, ${address.addresses[0].landmark}` : ""}</p>
+          <h3>{address.label || "Address"}</h3><p>{address.name} · {address.phone}</p><p>{address.full_address || address.addresses?.[0]?.address}</p>
           <div className={styles.addressBadges}>{address.billing_default && <span className={styles.badge}>Default billing</span>}{address.shipping_default && <span className={styles.badge}>Default shipping</span>}</div>
           <div className={styles.addressActions}>
             <button type="button" onClick={() => setEditingAddress(address)}>Edit</button>
             <button type="button" disabled={deleteAddress.isPending} onClick={async () => { try { await deleteAddress.mutateAsync(address.id); await loadAddresses(); } catch (reason) { toast.error(reason instanceof Error ? reason.message : "Unable to delete address."); } }}>Delete</button>
           </div>
         </article>)}</div>}
-        {editingAddress && <AddressModal editing={editingAddress} locations={locations} defaultName={customer.name} defaultPhone={customer.phone || ""} onClose={() => setEditingAddress(null)} onSaved={loadAddresses} />}
+        {editingAddress && <AddressModal editing={editingAddress} defaultName={customer.name} defaultPhone={customer.phone || ""} onClose={() => setEditingAddress(null)} onSaved={loadAddresses} />}
       </section>}
 
       {tab === "orders" && !emailUnverified && <section className={styles.section}><div className={styles.sectionHeading}><div><span className="eyebrow">Purchase history</span><h2>Orders</h2></div><span className={styles.orderCount}>{orders.length} shown</span></div>
