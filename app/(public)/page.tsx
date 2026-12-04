@@ -11,7 +11,7 @@ import {
   Section,
 } from "./components/Home/HomeSections";
 import type { Metadata } from "next";
-import { copy, count, getPage, getPageFeed, link } from "@/lib/cms";
+import { copy, count, getPage, getPageSeo, link } from "@/lib/cms";
 import Hero from "./components/Home/Hero";
 import Edit from "./components/Home/Edit";
 import CampaignBanner from "./components/Home/CampaignBanner";
@@ -22,16 +22,33 @@ import {
   getSaleProducts,
 } from "@/lib/api/products";
 
-/** Title and description come from the CMS home page (same feed as sitemap.xml); the root layout's values are the fallback. */
+/** Everything here comes from the CMS page's `seo` object; the root layout's values are the fallback. */
 export async function generateMetadata(): Promise<Metadata> {
-  const home = (await getPageFeed())?.find((page) => page.slug === "/");
-  const title = home?.title || undefined;
-  const description = home?.description || undefined;
+  const seo = await getPageSeo();
+  if (!seo) return { alternates: { canonical: "/" } };
+  const og = seo.open_graph;
+  const tw = seo.twitter;
+  const set = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v)) as T;
   return {
-    ...(title && { title: { absolute: title } }),
-    ...(description && { description }),
-    alternates: { canonical: "/" },
-    openGraph: { type: "website", url: "/", siteName: "Holier", ...(title && { title }), ...(description && { description }) },
+    ...(seo.title && { title: { absolute: seo.title } }),
+    ...(seo.description && { description: seo.description }),
+    alternates: { canonical: seo.canonical || "/" },
+    ...(seo.noindex && { robots: { index: false, follow: false } }),
+    openGraph: set({
+      type: "website",
+      url: seo.canonical || "/",
+      siteName: "Holier",
+      title: og?.title || seo.title || undefined,
+      description: og?.description || seo.description || undefined,
+      images: og?.image ? [og.image] : undefined,
+    }),
+    twitter: set({
+      card: (tw?.card as "summary_large_image" | "summary") || "summary_large_image",
+      title: tw?.title || seo.title || undefined,
+      description: tw?.description || seo.description || undefined,
+      images: tw?.image ? [tw.image] : undefined,
+      site: tw?.site || undefined,
+    }),
   };
 }
 
@@ -41,7 +58,8 @@ export async function generateMetadata(): Promise<Metadata> {
   new arrivals grid → sale (when active) → benefits (film + promises)
 */
 export default async function Home() {
-  const cms = await getPage("/");
+  const [cms, seo] = await Promise.all([getPage("/"), getPageSeo()]);
+  const jsonLd = seo?.json_ld;
   const editLimit = count(cms?.new_edit?.how_many, HOME_EDIT_LIMIT);
   const arrivalsLimit = count(cms?.new_arrivals?.how_many, HOME_NEW_ARRIVALS_LIMIT);
   const categoryLimit = count(cms?.collections?.how_many, HOME_CATEGORY_LIMIT);
@@ -63,6 +81,9 @@ export default async function Home() {
 
   return (
     <main>
+      {jsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      )}
       <Hero content={cms?.hero} />
 
       {categories.length > 0 && (

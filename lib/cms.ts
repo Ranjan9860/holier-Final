@@ -44,6 +44,20 @@ export type CmsRedirect = { from: string; to: string; status: 301 | 302 };
 /** Active redirect rules, tagged `redirects` so the webhook's `redirects.updated` purges them. */
 export const getRedirects = () => cmsFetch<CmsRedirect[]>("redirects", "redirects");
 
+export type CmsSeo = {
+  title?: string | null;
+  description?: string | null;
+  canonical?: string | null;
+  noindex?: boolean;
+  open_graph?: { title?: string | null; description?: string | null; image?: string | null; type?: string | null } | null;
+  twitter?: { card?: string | null; title?: string | null; description?: string | null; image?: string | null; site?: string | null } | null;
+  json_ld?: Record<string, unknown> | Record<string, unknown>[] | null;
+};
+
+/** A page's SEO block. Same URL and tag as getPage, so Next dedupes it into one backend call. */
+export const getPageSeo = async (slug = "/") =>
+  (await cmsFetch<{ seo: CmsSeo | null }>(`page?slug=${encodeURIComponent(slug)}`, `page:${slug}`))?.seo ?? null;
+
 /** A shared group (header, footer, social, contact). Null when the CMS is unreachable, so callers keep their fallback copy. */
 export const getGlobal = (key: string) => cmsBlocks(`globals/${encodeURIComponent(key)}`, `global:${key}`);
 
