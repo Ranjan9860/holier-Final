@@ -10,6 +10,7 @@ import {
   SaleSection,
   Section,
 } from "./components/Home/HomeSections";
+import { copy, count, getPage, link } from "@/lib/cms";
 import Hero from "./components/Home/Hero";
 import Edit from "./components/Home/Edit";
 import CampaignBanner from "./components/Home/CampaignBanner";
@@ -26,53 +27,57 @@ import {
   new arrivals grid → sale (when active) → benefits (film + promises)
 */
 export default async function Home() {
+  const cms = await getPage("/");
+  const editLimit = count(cms?.new_edit?.how_many, HOME_EDIT_LIMIT);
+  const arrivalsLimit = count(cms?.new_arrivals?.how_many, HOME_NEW_ARRIVALS_LIMIT);
+  const categoryLimit = count(cms?.collections?.how_many, HOME_CATEGORY_LIMIT);
+  const collectionsLink = link(cms?.collections?.link);
+  const arrivalsLink = link(cms?.new_arrivals?.link);
+
   const [{ products }, { categories }, saleProducts] = await Promise.all([
     getProducts({
       sort: NEW_ARRIVALS_SORT,
-      per_page: String(HOME_EDIT_LIMIT + HOME_NEW_ARRIVALS_LIMIT),
+      per_page: String(editLimit + arrivalsLimit),
     }),
     getCatalogFilters(),
     getSaleProducts().catch(() => []),
   ]);
 
   // The edit features the newest few; the grid below continues with the rest, with no repeats.
-  const edit = products.slice(0, HOME_EDIT_LIMIT);
-  const arrivals = products.slice(
-    HOME_EDIT_LIMIT,
-    HOME_EDIT_LIMIT + HOME_NEW_ARRIVALS_LIMIT,
-  );
+  const edit = products.slice(0, editLimit);
+  const arrivals = products.slice(editLimit, editLimit + arrivalsLimit);
 
   return (
     <main>
-      <Hero />
+      <Hero content={cms?.hero} />
 
       {categories.length > 0 && (
         <Section
-          title="Shop by collection"
-          eyebrow="Collections"
-          link="/categories"
-          linkLabel="All collections"
+          title={copy(cms?.collections, "heading", "Shop by collection")}
+          eyebrow={copy(cms?.collections, "eyebrow", "Collections")}
+          link={collectionsLink?.url ?? "/categories"}
+          linkLabel={collectionsLink?.label || "All collections"}
         >
-          <CategoryGrid categories={categories} limit={HOME_CATEGORY_LIMIT} />
+          <CategoryGrid categories={categories} limit={categoryLimit} />
         </Section>
       )}
 
-      <Edit products={edit} />
+      <Edit products={edit} content={cms?.new_edit} />
 
-      <CampaignBanner />
+      <CampaignBanner content={cms?.campaign_banner} />
 
       <ProductSection
-        title="New arrivals"
-        eyebrow="Just in"
+        title={copy(cms?.new_arrivals, "heading", "New arrivals")}
+        eyebrow={copy(cms?.new_arrivals, "eyebrow", "Just in")}
         markNew
         products={arrivals}
-        link="/new-arrivals"
-        linkLabel="All new arrivals"
+        link={arrivalsLink?.url ?? "/new-arrivals"}
+        linkLabel={arrivalsLink?.label || "All new arrivals"}
       />
 
       <SaleSection products={saleProducts} />
 
-      <Benefits />
+      <Benefits content={cms?.our_promise} />
     </main>
   );
 }

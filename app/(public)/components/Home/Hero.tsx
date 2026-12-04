@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Link from "next/link";
 
+import { copy, image, link, video as cmsVideo, type CmsFields } from "@/lib/cms";
 import BackgroundVideo from "@/components/ui/shared/BackgroundVideo";
 
 import styles from "./Hero.module.css";
@@ -26,15 +27,20 @@ const VIDEO_POSTER = "/video/hero-poster.jpg";
 
 const exists = (publicPath: string) => fs.existsSync(path.join(process.cwd(), "public", publicPath));
 
-export default function Hero() {
-  const hasFilm = exists(VIDEO_MP4) && exists(VIDEO_POSTER);
-  const desktopSrc = exists(DESKTOP) ? DESKTOP : hasFilm ? VIDEO_POSTER : null;
-  const mobileSrc = exists(MOBILE) ? MOBILE : desktopSrc;
+export default function Hero({ content }: { content?: CmsFields }) {
+  const cmsFilm = cmsVideo(content?.campaign_film);
+  const hasFilm = Boolean(cmsFilm?.poster) || (exists(VIDEO_MP4) && exists(VIDEO_POSTER));
+  const filmPoster = cmsFilm?.poster || VIDEO_POSTER;
+  const desktopSrc = image(content?.desktop_image)?.url ?? (exists(DESKTOP) ? DESKTOP : hasFilm ? filmPoster : null);
+  const mobileSrc = image(content?.mobile_image)?.url ?? (exists(MOBILE) ? MOBILE : desktopSrc);
   const hasImage = Boolean(desktopSrc || mobileSrc);
-  const video = hasFilm ? VIDEO_MP4 : null;
-  const webm = video && exists(VIDEO_WEBM) ? VIDEO_WEBM : null;
+  const video = hasFilm ? (cmsFilm?.url ?? VIDEO_MP4) : null;
+  const webm = !cmsFilm && video && exists(VIDEO_WEBM) ? VIDEO_WEBM : null;
+  const primary = link(content?.primary_button);
+  const secondary = link(content?.secondary_button);
+  const accent = copy(content, "heading_emphasis", "Every Layer.");
   // Landscape film frame used on a portrait phone crop: centre on the subject
-  const croppedFromFilm = mobileSrc === VIDEO_POSTER;
+  const croppedFromFilm = mobileSrc === filmPoster;
 
   return (
     <section className={styles.hero} data-has-image={hasImage} data-film-crop={croppedFromFilm} aria-labelledby="hero-title">
@@ -56,23 +62,30 @@ export default function Hero() {
       )}
 
       <div className={styles.content}>
-        <p className={styles.eyebrow}>The art of intimacy</p>
+        <p className={styles.eyebrow}>{copy(content, "eyebrow", "The art of intimacy")}</p>
         <h1 id="hero-title" className={styles.title}>
-          Luxury, in
-          <br />
-          <em>Every Layer.</em>
+          {copy(content, "heading", "Luxury, in")}
+          {accent && (
+            <>
+              <br />
+              <em>{accent}</em>
+            </>
+          )}
         </h1>
         <p className={styles.lead}>
-          Discover beautifully crafted intimate essentials designed to celebrate confidence, comfort and timeless
-          femininity.
+          {copy(
+            content,
+            "lead",
+            "Discover beautifully crafted intimate essentials designed to celebrate confidence, comfort and timeless femininity.",
+          )}
         </p>
 
         <div className={styles.actions}>
-          <Link href="/shop" className={styles.primary}>
-            Explore Collection
+          <Link href={primary?.url ?? "/shop"} className={styles.primary}>
+            {primary?.label || "Explore Collection"}
           </Link>
-          <Link href="/new-arrivals" className={styles.secondary}>
-            New Arrivals
+          <Link href={secondary?.url ?? "/new-arrivals"} className={styles.secondary}>
+            {secondary?.label || "New Arrivals"}
           </Link>
         </div>
       </div>
