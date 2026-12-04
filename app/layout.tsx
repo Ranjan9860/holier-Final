@@ -13,6 +13,7 @@ import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
 import Provider from "@/components/providers/provider";
 import { getNavigation } from "@/lib/api/products";
+import { siteUrl } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
@@ -25,6 +26,7 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl() ? new URL(siteUrl()!) : undefined,
   title: "Holier",
   description: "Holier E-commerce",
 };
