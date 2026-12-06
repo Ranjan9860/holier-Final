@@ -3,6 +3,9 @@ import { CATALOG_PAGE_SIZE } from "@/constants/pagination";
 import Catalog from "../components/Catalog/Catalog";
 import CategoryBanner from "../components/Catalog/CategoryBanner";
 import { getCatalogFilters, getProducts, parseProductQuery } from "@/lib/api/products";
+import { cmsMetadata } from "@/lib/cms-metadata";
+
+export const generateMetadata = () => cmsMetadata("/new-arrivals");
 
 export default async function NewArrivalsPage({ searchParams }: PageProps<"/new-arrivals">) {
   const query = { sort: NEW_ARRIVALS_SORT, ...parseProductQuery(await searchParams) };

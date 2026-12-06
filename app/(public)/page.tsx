@@ -10,7 +10,7 @@ import {
   SaleSection,
   Section,
 } from "./components/Home/HomeSections";
-import type { Metadata } from "next";
+import { cmsMetadata } from "@/lib/cms-metadata";
 import { copy, count, getPage, getPageSeo, link } from "@/lib/cms";
 import Hero from "./components/Home/Hero";
 import Edit from "./components/Home/Edit";
@@ -22,35 +22,8 @@ import {
   getSaleProducts,
 } from "@/lib/api/products";
 
-/** Everything here comes from the CMS page's `seo` object; the root layout's values are the fallback. */
-export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getPageSeo();
-  if (!seo) return { alternates: { canonical: "/" } };
-  const og = seo.open_graph;
-  const tw = seo.twitter;
-  const set = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v)) as T;
-  return {
-    ...(seo.title && { title: { absolute: seo.title } }),
-    ...(seo.description && { description: seo.description }),
-    alternates: { canonical: seo.canonical || "/" },
-    ...(seo.noindex && { robots: { index: false, follow: false } }),
-    openGraph: set({
-      type: "website",
-      url: seo.canonical || "/",
-      siteName: "Holier",
-      title: og?.title || seo.title || undefined,
-      description: og?.description || seo.description || undefined,
-      images: og?.image ? [og.image] : undefined,
-    }),
-    twitter: set({
-      card: (tw?.card as "summary_large_image" | "summary") || "summary_large_image",
-      title: tw?.title || seo.title || undefined,
-      description: tw?.description || seo.description || undefined,
-      images: tw?.image ? [tw.image] : undefined,
-      site: tw?.site || undefined,
-    }),
-  };
-}
+/** Everything comes from the CMS page's `seo` object; the root layout's values are the fallback. */
+export const generateMetadata = () => cmsMetadata("/");
 
 /*
   Homepage rhythm — editorial and commerce alternate so no two product grids sit back to back:

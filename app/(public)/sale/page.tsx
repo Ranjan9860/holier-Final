@@ -3,6 +3,9 @@ import { EMPTY_STATE } from "@/constants/empty-state";
 import Catalog from "../components/Catalog/Catalog";
 import FlashSaleTimer from "../components/Catalog/FlashSaleTimer";
 import { getSaleProducts } from "@/lib/api/products";
+import { cmsMetadata } from "@/lib/cms-metadata";
+
+export const generateMetadata = () => cmsMetadata("/sale");
 
 export default async function SalePage() {
   const products = await getSaleProducts();

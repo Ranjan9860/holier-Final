@@ -1,8 +1,9 @@
 import { CATALOG_PAGE_SIZE } from "@/constants/pagination";
 import Catalog from "../components/Catalog/Catalog";
 import { getCatalogFilters, getProducts, parseProductQuery } from "@/lib/api/products";
+import { cmsMetadata } from "@/lib/cms-metadata";
 
-export const metadata = { alternates: { canonical: "/shop" } };
+export const generateMetadata = () => cmsMetadata("/shop");
 
 export default async function ShopPage({ searchParams }: PageProps<"/shop">) {
   const query = parseProductQuery(await searchParams);
