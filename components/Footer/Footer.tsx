@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faInstagram, faTiktok, faWhatsapp } from "@fortawesome/free-brands-svg-icons";
+import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 
 import { footerAccountLinks, footerShopLinks } from "@/data/footer";
 import { categoryPath } from "@/lib/catalog";
@@ -13,7 +14,7 @@ import styles from "./Footer.module.css";
 const DEFAULT_STATEMENT =
   "Intimate essentials made to help you feel confident, comfortable and quietly extraordinary.";
 
-const SOCIAL_ICONS = { instagram: faInstagram, tiktok: faTiktok, whatsapp: faWhatsapp } as const;
+const SOCIAL_ICONS = { instagram: faInstagram, tiktok: faTiktok, whatsapp: faWhatsapp, email: faEnvelope } as const;
 
 const cmsLinks = (value: unknown): CmsLink[] =>
   list<CmsFields>(value).flatMap((row) => {
