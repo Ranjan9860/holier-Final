@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 
-import { categoryPath } from "@/lib/catalog";
+import { buildCategoryTree, categoryDescendants, categoryPath } from "@/lib/catalog";
 import { formatPrice, formatPriceRange } from "@/lib/format";
 import {
   collectionPreviews,
@@ -35,6 +35,7 @@ export default function SearchOverlay({
   const open = params.has("search");
   const [term, setTerm] = useState("");
   const [rows, setRows] = useState<Row[] | null>(null);
+  const rootCategories = buildCategoryTree(categories);
 
   const close = () => {
     const next = new URLSearchParams(params.toString());
@@ -59,8 +60,14 @@ export default function SearchOverlay({
   }, [open]);
 
   // Empty search: the first two collections, newest first. Typing: live matches (debounced).
-  const firstTwo = categories.slice(0, 2);
-  const firstTwoKey = firstTwo.map((category) => category.id).join(",");
+  const previewTargets = rootCategories.slice(0, 2).map((category) => ({
+    category,
+    previewId:
+      category.product_count === 0
+        ? categoryDescendants(categories, category.id).find((descendant) => (descendant.product_count ?? 0) > 0)?.id ?? category.id
+        : category.id,
+  }));
+  const firstTwoKey = previewTargets.map((target) => target.previewId).join(",");
 
   useEffect(() => {
     if (!open) return;
@@ -80,16 +87,16 @@ export default function SearchOverlay({
               items,
             },
           ];
-        } else if (firstTwo.length > 0) {
+        } else if (previewTargets.length > 0) {
           const byId = await collectionPreviews(
-            firstTwo.map((category) => category.id),
+            previewTargets.map((target) => target.previewId),
           );
-          next = firstTwo
-            .map((category) => ({
+          next = previewTargets
+            .map(({ category, previewId }) => ({
               key: category.id,
               title: category.category_name,
               href: categoryPath(category),
-              items: byId[category.id] ?? [],
+              items: byId[previewId] ?? [],
             }))
             .filter((row) => row.items.length > 0);
         } else {
@@ -159,11 +166,11 @@ export default function SearchOverlay({
           />
         </form>
 
-        {categories.length > 0 && (
+        {rootCategories.length > 0 && (
           <nav className={styles.suggestions} aria-label="Browse collections">
             <span className={styles.label}>Collections</span>
             <ul>
-              {categories.slice(0, 6).map((category) => (
+              {rootCategories.slice(0, 6).map((category) => (
                 <li key={category.id}>
                   <Link href={categoryPath(category)}>
                     {category.category_name}

@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 
 import Catalog from "../../../components/Catalog/Catalog";
 import CategoryBanner from "../../../components/Catalog/CategoryBanner";
-import { getCatalogFilters, getProducts, parseProductQuery } from "@/lib/api/products";
-import { categorySlug } from "@/lib/catalog";
+import { getCatalogFilters, getProductsForCategories, parseProductQuery } from "@/lib/api/products";
+import { categoryAncestors, categoryChildren, categoryDescendants, categoryPath, categorySlug } from "@/lib/catalog";
 
 type Props = PageProps<"/shop/category/[slug]">;
 
@@ -22,8 +22,43 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const category = filters.categories.find((item) => categorySlug(item) === slug);
   if (!category) notFound();
 
-  const query = { ...parseProductQuery(rawQuery), category_id: category.id };
-  const { products, meta } = await getProducts({ ...query, per_page: String(CATALOG_PAGE_SIZE) });
+  const ancestors = categoryAncestors(filters.categories, category.id);
+  const children = categoryChildren(filters.categories, category.id);
+  const descendants = categoryDescendants(filters.categories, category.id);
+  const breadcrumb = [
+    { name: "Categories", href: "/categories" },
+    ...ancestors.map((ancestor) => ({ name: ancestor.category_name, href: categoryPath(ancestor) })),
+  ];
 
-  return <Catalog banner={<CategoryBanner slug={slug} title={category.category_name} description={category.description} />} title={category.category_name} description={category.description} products={products} meta={meta} query={query} basePath={`/shop/category/${encodeURIComponent(slug)}`} {...filters} />;
+  const query = { ...parseProductQuery(rawQuery), category_id: category.id };
+  const categoryIds = [category.id, ...descendants.map((child) => child.id)];
+  const { products, meta } = await getProductsForCategories(categoryIds, {
+    ...query,
+    per_page: String(CATALOG_PAGE_SIZE),
+  });
+
+  return (
+    <Catalog
+      banner={
+        <CategoryBanner
+          slug={slug}
+          title={category.category_name}
+          eyebrow="Collection"
+          description={category.description}
+          breadcrumb={breadcrumb}
+          subcategories={children.map((child) => ({
+            name: child.category_name,
+            href: categoryPath(child),
+          }))}
+        />
+      }
+      title={category.category_name}
+      description={category.description}
+      products={products}
+      meta={meta}
+      query={query}
+      basePath={`/shop/category/${encodeURIComponent(slug)}`}
+      {...filters}
+    />
+  );
 }

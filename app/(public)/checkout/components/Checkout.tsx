@@ -18,11 +18,18 @@ import { storefrontRequest } from "@/lib/api/client";
 import { FormSubmissionErrorMessage } from "@/constants/form-error-message";
 import { guestCheckoutSchema, type GuestCheckoutValues } from "@/schema/address";
 import ENDPOINT from "@/services/endpoints";
-import { applyServerErrors } from "@/utils/form";
+import { applyServerErrors, toFormData } from "@/utils/form";
 import { maskPhone } from "@/lib/format";
 import styles from "./Checkout.module.css";
 
-type PaymentMethod = { id: string; payment_mode_name: string; payment_type: string };
+type PaymentMethod = {
+  id: string; payment_mode_name: string; payment_type: string;
+  qr_code?: string; wallet_qr?: string;
+  account_holder_name?: string; account_number?: string; bank_branch?: string;
+  wallet_holder_name?: string; wallet_id?: string;
+};
+const MAX_PROOF_BYTES = 5 * 1024 * 1024;
+const isQrPayment = (payment?: PaymentMethod) => payment?.payment_type === "bank" || payment?.payment_type === "wallet";
 type OrderResult = { data: { id: string; order_number: string; guest_access_token?: string; payment?: EsewaPayment } };
 type AddressTarget = "shipping" | "billing";
 type ShippingCharge = { status: "idle" | "loading" | "ready" | "error"; amount: number; message: string };
@@ -54,6 +61,10 @@ export default function Checkout() {
   const [picker, setPicker] = useState<AddressTarget | null>(null);
   const [addingAddress, setAddingAddress] = useState(false);
   const [pending, setPending] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
+  const [paymentReference, setPaymentReference] = useState("");
+  const [paymentProof, setPaymentProof] = useState<File | null>(null);
+  const [proofError, setProofError] = useState("");
   const { register, handleSubmit, setError, formState: { errors } } = useForm<GuestCheckoutValues>({
     resolver: zodResolver(guestCheckoutSchema),
     defaultValues: { name: "", email: "", phone: "", address: "", landmark: "" },
@@ -113,8 +124,25 @@ export default function Checkout() {
     setPicker(null);
   };
 
+  const selectedPayment = payments.find((payment) => payment.id === paymentId);
+  const needsProof = isQrPayment(selectedPayment);
+  const selectPayment = (payment: PaymentMethod) => {
+    setPaymentId(payment.id);
+    if (isQrPayment(payment)) setQrOpen(true);
+  };
+  const confirmProof = () => {
+    if (!paymentReference.trim()) return setProofError("Enter the transaction ID.");
+    if (!paymentProof) return setProofError("Upload the payment screenshot.");
+    setProofError("");
+    setQrOpen(false);
+  };
+
   const submit = async (form?: GuestCheckoutValues) => {
     if (pending) return;
+    if (needsProof && (!paymentReference.trim() || !paymentProof)) {
+      setQrOpen(true);
+      return;
+    }
     setPending(true);
     try {
       let cartId: string | undefined;
@@ -139,7 +167,9 @@ export default function Checkout() {
       }
       // Buy Now bypasses the cart entirely — order this single item instead of whatever's in the cart.
       if (buyNow) body = { ...body, items: [{ product_id: buyNow.productId, variant_id: buyNow.variantId, quantity: buyNow.quantity }] };
-      const result = await storefrontRequest<OrderResult>(path, { method: "POST", body: JSON.stringify(body) }, tokenKind);
+      // Bank/wallet orders carry a screenshot, so they go as multipart; cash on delivery stays JSON.
+      const payload = needsProof ? toFormData({ ...body, payment_reference: paymentReference.trim(), payment_proof: paymentProof }) : JSON.stringify(body);
+      const result = await storefrontRequest<OrderResult>(path, { method: "POST", body: payload }, tokenKind);
       if (customer) {
         await refreshCart();
         if (!submitEsewaPayment(result.data.payment)) router.push(`/order/${result.data.id}`);
@@ -199,7 +229,8 @@ export default function Checkout() {
       <div className={styles.orderProducts}>{orderItems.map((item) => <div key={item.id} className={styles.orderProduct}><div className={styles.productName}><span>{item.title}</span><span className={styles.quantity}>× {item.quantity}</span></div><span className={styles.productSubtotal}>Rs. {item.lineTotal.toLocaleString()}</span></div>)}</div>
       <div className={styles.totalArea}><div className={styles.totalRow}><span>Subtotal (excl. VAT)</span><strong>Rs. {orderSubtotal.toLocaleString()}</strong></div>{orderDiscount > 0 && <div className={styles.totalRow}><span>Discount</span><strong>- Rs. {orderDiscount.toLocaleString()}</strong></div>}<div className={styles.totalRow}><span>VAT</span><strong>Rs. {orderTax.toLocaleString()}</strong></div><div className={styles.totalRow}><span>Shipment</span><strong>{charge.status === "loading" ? "Calculating…" : charge.status === "ready" ? `Rs. ${shippingCharge.toLocaleString()}` : "—"}</strong></div>{customer && charge.status === "error" && <p role="alert" className={styles.errorText}>{charge.message}</p>}<div className={styles.grandTotal}><span>Total</span><strong>Rs. {(orderTotal + shippingCharge).toLocaleString()}</strong></div></div>
     </div><div className={styles.paymentBox}><div className={styles.orderHeading}><h2>Payment method</h2></div>
-      <div className={styles.paymentGrid}>{payments.map((payment) => <button key={payment.id} type="button" className={`${styles.paymentOption} ${paymentId === payment.id ? styles.activePayment : ""}`} onClick={() => setPaymentId(payment.id)}>{payment.payment_mode_name}</button>)}</div>
+      <div className={styles.paymentGrid}>{payments.map((payment) => <button key={payment.id} type="button" className={`${styles.paymentOption} ${paymentId === payment.id ? styles.activePayment : ""}`} onClick={() => selectPayment(payment)}>{payment.payment_mode_name}{isQrPayment(payment) && " (Scan QR)"}</button>)}</div>
+      {needsProof && paymentProof && <p className={styles.proofSummary}>Ref {paymentReference} · {paymentProof.name} <button type="button" className={styles.linkButton} onClick={() => setQrOpen(true)}>Edit</button></p>}
       {emailUnverified && <p role="alert" className={styles.errorText}>Verify your email to place your order. We sent a link to {customer?.email}.</p>}
       <button type="submit" className={styles.placeOrderButton} disabled={pending || emailUnverified || !paymentId || charge.status !== "ready" || (customer ? !shippingId || (!sameAsShipping && !billingId) : !locationId)}>{pending ? "Placing order…" : "Place Order"}</button>
     </div></div></div></form>
@@ -211,6 +242,29 @@ export default function Checkout() {
         <span>{address.full_address}</span>
       </button>)}</div>
       <button type="button" className={styles.secondaryButton} onClick={() => { setPicker(null); setAddingAddress(true); }}>Add new address</button>
+    </dialog>}
+    {qrOpen && selectedPayment && <dialog className={styles.modal} aria-labelledby="qr-title" ref={(el) => { if (el && !el.open) el.showModal(); }} onClose={() => setQrOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+      <div className={styles.modalHeading}><h3 id="qr-title">{selectedPayment.payment_mode_name} (Scan QR)</h3><button type="button" className={styles.modalClose} aria-label="Close" onClick={(event) => event.currentTarget.closest("dialog")?.close()}>×</button></div>
+      <div className={styles.qrBody}>
+        {(selectedPayment.qr_code || selectedPayment.wallet_qr)
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img className={styles.qrImage} src={selectedPayment.qr_code || selectedPayment.wallet_qr} alt={`${selectedPayment.payment_mode_name} QR code`} />
+          : <div className={styles.qrDetails}>
+            <span>{selectedPayment.account_holder_name || selectedPayment.wallet_holder_name}</span>
+            <span>{selectedPayment.account_number || selectedPayment.wallet_id}</span>
+            {selectedPayment.bank_branch && <span>{selectedPayment.bank_branch}</span>}
+          </div>}
+        <p className={styles.qrHint}>Pay Rs. {(orderTotal + shippingCharge).toLocaleString()}, then enter the transaction ID and upload the screenshot.</p>
+        <div className={styles.formGroup}><label htmlFor="payment-reference">Transaction ID</label><input id="payment-reference" maxLength={100} value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} /></div>
+        <div className={styles.formGroup}><label htmlFor="payment-proof">Payment screenshot</label><input id="payment-proof" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
+          const file = event.target.files?.[0] ?? null;
+          if (file && file.size > MAX_PROOF_BYTES) { setPaymentProof(null); event.target.value = ""; setProofError("The screenshot must be 5 MB or smaller."); return; }
+          setPaymentProof(file);
+          setProofError("");
+        }} /></div>
+        {proofError && <span className={styles.errorText} role="alert">{proofError}</span>}
+        <button type="button" className={styles.placeOrderButton} onClick={confirmProof}>Done</button>
+      </div>
     </dialog>}
     {addingAddress && <AddressModal editing="new" defaultName={customer?.name} defaultPhone={customer?.phone || ""} onClose={() => setAddingAddress(false)} onSaved={loadAddresses} />}
   </div></section>;

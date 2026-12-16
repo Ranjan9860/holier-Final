@@ -16,3 +16,15 @@ export function applyServerErrors<T extends FieldValues>(
   }
   return reason instanceof Error ? reason.message : fallback;
 }
+
+/** Flattens nested objects/arrays into Laravel-style `a[b][0]` multipart fields; files are appended as-is. */
+export function toFormData(values: Record<string, unknown>, form = new FormData(), prefix = ""): FormData {
+  Object.entries(values).forEach(([key, value]) => {
+    const name = prefix ? `${prefix}[${key}]` : key;
+    if (value === undefined || value === null) return;
+    if (value instanceof Blob) form.append(name, value);
+    else if (typeof value === "object") toFormData(value as Record<string, unknown>, form, name);
+    else form.append(name, String(value));
+  });
+  return form;
+}

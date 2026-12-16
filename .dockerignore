@@ -67,6 +67,8 @@ docker-compose.override.yml
 .openai/
 .serena/
 anthropic/
+.codex/
+.claude/
 .azureai/
 .vercel_ai/
 *.ai.json

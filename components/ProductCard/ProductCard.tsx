@@ -10,7 +10,7 @@ import { Product } from "@/types/product";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { formatPrice, formatPriceRange } from "@/lib/format";
-import { swatchColor } from "@/lib/swatches";
+import { swatchBackground } from "@/lib/swatches";
 
 import styles from "./ProductCard.module.css";
 
@@ -52,9 +52,11 @@ export default function ProductCard({
   const hoverImage = product.images?.find(
     (image) => image && image !== product.image,
   );
-  const colours = optionValues(product, /colou?r/i).filter(
-    (name) => swatchColor(name),
-  );
+  const allColours = optionValues(product, /colou?r/i);
+  const colours = allColours
+    .map((name) => ({ name, background: swatchBackground(name) }))
+    .filter((item): item is { name: string; background: string } => Boolean(item.background));
+  const unmappedColourCount = allColours.length - colours.length;
   const sizes = optionValues(product, /size/i);
 
   // Variant products (including flash-sale items tied to one variant) need a chosen variant
@@ -180,19 +182,24 @@ export default function ProductCard({
 
         {promotion && <p className={styles.promoName}>{promotion.name}</p>}
 
-        {colours.length > 0 && (
+        {colours.length > 0 ? (
           <ul className={styles.swatches} aria-label="Available colours">
-            {colours.map((name) => (
+            {colours.map(({ name, background }) => (
               <li key={name} title={name}>
                 <span
                   className={styles.swatch}
-                  style={{ background: swatchColor(name) }}
+                  style={{ background }}
                 />
                 <span className="sr-only">{name}</span>
               </li>
             ))}
+            {unmappedColourCount > 0 && (
+              <li className={styles.options}>+{unmappedColourCount}</li>
+            )}
           </ul>
-        )}
+        ) : allColours.length > 0 ? (
+          <p className={styles.options}>{allColours.join(" · ")}</p>
+        ) : null}
 
         {sizes.length > 0 ? (
           <p className={styles.options}>{sizes.join(" · ")}</p>

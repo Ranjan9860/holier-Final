@@ -107,6 +107,7 @@ export function mapProduct(
     brand: api.product_brand_name,
     category: api.product_category_name,
     description: api.product_desc || "",
+    updatedAt: api.updated_at,
     rating: number(api.rating) || undefined,
     reviewsCount: number(api.reviews_count),
     reviews,

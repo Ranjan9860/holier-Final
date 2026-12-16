@@ -4,12 +4,51 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 
 import type { ApiCategory } from "@/types/api";
-import type { ProductQuery } from "@/lib/catalog";
+import { buildCategoryTree, type CategoryNode, type ProductQuery } from "@/lib/catalog";
 
 import styles from "./CatalogFilters.module.css";
 
 const CATEGORY_PREVIEW = 6;
 const PRICE_DEBOUNCE_MS = 600;
+
+function containsCategory(category: CategoryNode, id?: string): boolean {
+  return Boolean(id) && (category.id === id || category.children.some((child) => containsCategory(child, id)));
+}
+
+function CategoryOption({
+  category,
+  depth,
+  selectedId,
+  onCategory,
+}: {
+  category: CategoryNode;
+  depth: number;
+  selectedId?: string;
+  onCategory: (id: string) => void;
+}) {
+  return (
+    <>
+      <label className={styles.option} style={depth > 0 ? { paddingLeft: `${depth}rem` } : undefined}>
+        <input
+          type="radio"
+          name="category"
+          checked={category.id === selectedId}
+          onChange={() => onCategory(category.id)}
+        />
+        <span>{category.category_name}</span>
+      </label>
+      {category.children.map((child) => (
+        <CategoryOption
+          key={child.id}
+          category={child}
+          depth={depth + 1}
+          selectedId={selectedId}
+          onCategory={onCategory}
+        />
+      ))}
+    </>
+  );
+}
 
 type Props = {
   categories: ApiCategory[];
@@ -43,7 +82,9 @@ export default function CatalogFilters({ categories, query, onApply, onCategory,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [min, max]);
 
+  const tree = buildCategoryTree(categories);
   const selected = categories.find((category) => category.id === query.category_id);
+  const selectedRoot = tree.find((category) => containsCategory(category, query.category_id));
   const chips: Chip[] = [
     ...(query.q ? [{ key: "q", label: `“${query.q}”`, remove: () => onApply({ q: "" }) }] : []),
     ...(selected ? [{ key: "category", label: selected.category_name, remove: () => onCategory("") }] : []),
@@ -52,10 +93,14 @@ export default function CatalogFilters({ categories, query, onApply, onCategory,
     ...(query.max_price ? [{ key: "max", label: `Up to ${query.max_price}`, remove: () => onApply({ max_price: "" }) }] : []),
   ];
 
-  // Keep the selected category visible even when it sits beyond the preview.
-  const preview = categories.slice(0, CATEGORY_PREVIEW);
-  const visible = showAll ? categories : selected && !preview.includes(selected) ? [...preview, selected] : preview;
-  const hiddenCount = categories.length - visible.length;
+  // Keep the branch holding the selected category visible even when it sits beyond the preview.
+  const preview = tree.slice(0, CATEGORY_PREVIEW);
+  const visible = showAll
+    ? tree
+    : selectedRoot && !preview.includes(selectedRoot)
+      ? [...preview, selectedRoot]
+      : preview;
+  const hiddenCount = tree.length - visible.length;
 
   return (
     <div className={styles.panel}>
@@ -89,20 +134,17 @@ export default function CatalogFilters({ categories, query, onApply, onCategory,
             <span>All categories</span>
           </label>
           {visible.map((category) => (
-            <label key={category.id} className={styles.option}>
-              <input
-                type="radio"
-                name="category"
-                checked={category.id === query.category_id}
-                onChange={() => onCategory(category.id)}
-              />
-              <span>{category.category_name}</span>
-              {typeof category.product_count === "number" && <small>{category.product_count}</small>}
-            </label>
+            <CategoryOption
+              key={category.id}
+              category={category}
+              depth={0}
+              selectedId={query.category_id}
+              onCategory={onCategory}
+            />
           ))}
-          {categories.length > CATEGORY_PREVIEW && (
+          {(hiddenCount > 0 || showAll) && (
             <button type="button" className={styles.link} onClick={() => setShowAll((value) => !value)} aria-expanded={showAll}>
-              {showAll ? "View less" : `View ${hiddenCount > 0 ? hiddenCount : "all"} more`}
+              {showAll ? "View less" : `View ${hiddenCount} more`}
             </button>
           )}
         </fieldset>

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Heart, LoaderCircle, Minus, Plus, Star } from "lucide-react";
 import { formatDate } from "@/utils/date";
 import { Button } from "@/components/ui/button";
-import { swatchColors } from "@/lib/swatches";
+import { swatchBackground } from "@/lib/swatches";
 
 import styles from "./ProductDetail.module.css";
 
@@ -88,13 +88,8 @@ export default function ProductDetail({
     name: string,
     value: string,
   ): React.CSSProperties | null => {
-    const named = swatchColors(value);
-    if (named.length === 1) return { background: named[0] };
-    // Two-tone: a flat 50/50 split of the two named colours
-    if (named.length === 2)
-      return {
-        background: `linear-gradient(135deg, ${named[0]} 50%, ${named[1]} 50%)`,
-      };
+    const background = swatchBackground(value);
+    if (background) return { background };
     const photo = variants.find((variant) => variant.options[name] === value)
       ?.images[0];
     return photo

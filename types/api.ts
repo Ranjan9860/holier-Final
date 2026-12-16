@@ -47,6 +47,7 @@ export type ApiProduct = {
   variants?: ApiVariant[];
   promotion?: ApiPromotion | null;
   seo?: ApiProductSeo;
+  updated_at?: string;
 };
 
 export type ApiVariant = {

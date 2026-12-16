@@ -111,12 +111,6 @@
   flex: 1;
 }
 
-.option small {
-  color: var(--secondarycolor);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
 .price {
   display: flex;
   align-items: center;

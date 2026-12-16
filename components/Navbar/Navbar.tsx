@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
-import { categoryPath } from "@/lib/catalog";
+import { buildCategoryTree, categoryPath, type CategoryNode } from "@/lib/catalog";
 import type { ApiCategory } from "@/types/api";
 
 import SearchOverlay from "@/components/Search/SearchOverlay";
@@ -30,7 +30,43 @@ type NavbarProps = {
   hasSale: boolean;
 };
 
+function SideCategoryLinks({
+  categories,
+  pathname,
+  onNavigate,
+}: {
+  categories: CategoryNode[];
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  return (
+    <ul className={styles.sideCategoryList}>
+      {categories.map((category) => {
+        const active = pathname === categoryPath(category);
+        return (
+          <li key={category.id}>
+            <Link
+              href={categoryPath(category)}
+              onClick={onNavigate}
+              className={`${styles.sideCategoryLink} ${active ? styles.sideCategoryActive : ""}`}
+              aria-current={active ? "page" : undefined}
+            >
+              <span>{category.category_name}</span>
+            </Link>
+            {category.children.length > 0 && (
+              <div className={styles.sideCategoryChildren}>
+                <SideCategoryLinks categories={category.children} pathname={pathname} onNavigate={onNavigate} />
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export default function Navbar({ categories, hasSale }: NavbarProps) {
+  const rootCategories = buildCategoryTree(categories);
   const pathname = usePathname();
   const authHref = `/auth?returnTo=${encodeURIComponent(pathname)}`;
   const { cartCount, loading: cartLoading } = useCart();
@@ -304,19 +340,14 @@ export default function Navbar({ categories, hasSale }: NavbarProps) {
             </Link>
           </nav>
 
-          {categories.length > 0 && (
+          {rootCategories.length > 0 && (
             <div className={styles.sideCategories}>
               <span className="eyebrow">Collections</span>
-
-              {categories.map((category) => (
-                <Link
-                  key={category.id}
-                  href={categoryPath(category)}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {category.category_name}
-                </Link>
-              ))}
+              <SideCategoryLinks
+                categories={rootCategories}
+                pathname={pathname}
+                onNavigate={() => setMenuOpen(false)}
+              />
             </div>
           )}
         </aside>

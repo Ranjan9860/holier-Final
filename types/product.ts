@@ -56,6 +56,7 @@ export type Product = {
   brand?: string;
   category?: string;
   description?: string;
+  updatedAt?: string;
 
   rating?: number;
   reviewsCount?: number;

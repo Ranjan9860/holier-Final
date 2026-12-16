@@ -5,7 +5,7 @@ import { faInstagram, faTiktok, faWhatsapp } from "@fortawesome/free-brands-svg-
 import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
 
 import { footerAccountLinks, footerShopLinks } from "@/data/footer";
-import { categoryPath } from "@/lib/catalog";
+import { buildCategoryTree, categoryPath } from "@/lib/catalog";
 import { getGlobal, image, link, list, text, type CmsFields, type CmsLink } from "@/lib/cms";
 import type { ApiCategory } from "@/types/api";
 
@@ -40,6 +40,8 @@ export default async function Footer({ categories = [] }: { categories?: ApiCate
         { platform: "TikTok", label: "Holier on TikTok", url: "https://www.tiktok.com/@holierofficial" },
       ];
 
+  const rootCategories = buildCategoryTree(categories);
+
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
@@ -73,11 +75,11 @@ export default async function Footer({ categories = [] }: { categories?: ApiCate
           </ul>
         </nav>
 
-        {categories.length > 0 && (
+        {rootCategories.length > 0 && (
           <nav className={styles.column} aria-label="Collections">
             <h2>Collections</h2>
             <ul>
-              {categories.slice(0, 6).map((category) => (
+              {rootCategories.slice(0, 6).map((category) => (
                 <li key={category.id}>
                   <Link href={categoryPath(category)}>{category.category_name}</Link>
                 </li>

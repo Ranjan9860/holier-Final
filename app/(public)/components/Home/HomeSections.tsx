@@ -5,7 +5,7 @@ import ProductCard from "@/components/ProductCard/ProductCard";
 import FlashSaleTimer from "../Catalog/FlashSaleTimer";
 import type { ApiCategory } from "@/types/api";
 import type { Product } from "@/types/product";
-import { categoryPath } from "@/lib/catalog";
+import { buildCategoryTree, categoryPath, type CategoryNode } from "@/lib/catalog";
 
 import styles from "./Home.module.css";
 
@@ -13,14 +13,59 @@ import styles from "./Home.module.css";
    SHOP BY CATEGORY
 ========================================================= */
 
+function CategoryChildList({
+  categories,
+  ariaLabel,
+  nested = false,
+}: {
+  categories: CategoryNode[];
+  ariaLabel?: string;
+  nested?: boolean;
+}) {
+  return (
+    <ul
+      className={`${styles.categoryChildren} ${nested ? styles.categoryChildrenNested : ""}`}
+      aria-label={ariaLabel}
+    >
+      {categories.map((child) => (
+        <li key={child.id}>
+          <Link href={categoryPath(child)}>
+            <span>{child.category_name}</span>
+          </Link>
+          {child.children.length > 0 && (
+            <CategoryChildList categories={child.children} nested />
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CategoryChildren({ category }: { category: CategoryNode }) {
+  if (category.children.length === 0) return null;
+
+  return (
+    <div className={styles.categoryBranch}>
+      <span className={styles.categoryBranchLabel}>Shop by category</span>
+      <CategoryChildList
+        categories={category.children}
+        ariaLabel={`Shop ${category.category_name} by category`}
+      />
+    </div>
+  );
+}
+
 export function CategoryGrid({
   categories,
   limit,
+  nested = false,
 }: {
   categories: ApiCategory[];
   limit?: number;
+  nested?: boolean;
 }) {
-  const shown = limit ? categories.slice(0, limit) : categories;
+  const tree = buildCategoryTree(categories);
+  const shown = limit ? tree.slice(0, limit) : tree;
   if (shown.length === 0) return null;
 
   return (
@@ -29,34 +74,34 @@ export function CategoryGrid({
       style={{ "--cols": Math.min(shown.length, 4) } as React.CSSProperties}
     >
       {shown.map((category) => (
-        <Link
-          key={category.id}
-          href={categoryPath(category)}
-          className={styles.categoryCard}
-        >
-          <div className={styles.categoryImage}>
-            {category.category_image ? (
-              <Image
-                src={category.category_image}
-                alt={category.category_name}
-                fill
-                sizes="(max-width: 1023px) 50vw, 25vw"
-                className={styles.cover}
-                unoptimized
-              />
-            ) : (
-              <span className={styles.categoryInitial}>
-                {category.category_name.charAt(0)}
-              </span>
+        <article key={category.id} className={styles.categoryCard}>
+          <Link href={categoryPath(category)} className={styles.categoryCardLink}>
+            <div className={styles.categoryImage}>
+              {category.category_image ? (
+                <Image
+                  src={category.category_image}
+                  alt={category.category_name}
+                  fill
+                  sizes="(max-width: 1023px) 50vw, 25vw"
+                  className={styles.cover}
+                  unoptimized
+                />
+              ) : (
+                <span className={styles.categoryInitial}>
+                  {category.category_name.charAt(0)}
+                </span>
+              )}
+            </div>
+
+            <h3>{category.category_name}</h3>
+
+            {category.description && (
+              <p className={styles.categoryDescription}>{category.description}</p>
             )}
-          </div>
+          </Link>
 
-          <h3>{category.category_name}</h3>
-
-          {category.description && (
-            <p className={styles.categoryDescription}>{category.description}</p>
-          )}
-        </Link>
+          {nested && <CategoryChildren category={category} />}
+        </article>
       ))}
     </div>
   );

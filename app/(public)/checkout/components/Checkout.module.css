@@ -622,6 +622,43 @@
   }
 }
 
+.qrBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qrImage {
+  align-self: center;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+}
+
+.qrDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.qrHint,
+.proofSummary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.linkButton {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--color-brand-deep);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .secondaryButton {
   padding: 0 16px; 
   min-height: 2.5rem; 

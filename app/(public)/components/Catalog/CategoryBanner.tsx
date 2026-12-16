@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import BackgroundVideo from "@/components/ui/shared/BackgroundVideo";
@@ -16,14 +17,26 @@ import styles from "./CategoryBanner.module.css";
 const BASE = "/image/categories";
 const exists = (p: string) => fs.existsSync(path.join(process.cwd(), "public", p));
 
+type Crumb = { name: string; href?: string };
+type CategoryLink = { name: string; href: string };
+
 type Props = {
   slug: string;
   title: string;
   eyebrow?: string;
   description?: ReactNode;
+  breadcrumb?: Crumb[];
+  subcategories?: CategoryLink[];
 };
 
-export default function CategoryBanner({ slug, title, eyebrow = "Collection", description }: Props) {
+export default function CategoryBanner({
+  slug,
+  title,
+  eyebrow = "Collection",
+  description,
+  breadcrumb = [],
+  subcategories = [],
+}: Props) {
   const safe = slug.replace(/[^a-z0-9-_]/gi, "");
   const dir = `${BASE}/${safe}`;
   const desktop = exists(`${dir}/banner-desktop.webp`) ? `${dir}/banner-desktop.webp` : null;
@@ -45,11 +58,35 @@ export default function CategoryBanner({ slug, title, eyebrow = "Collection", de
       )}
 
       <div className={styles.content}>
+        {breadcrumb.length > 0 && (
+          <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+            <ol>
+              {breadcrumb.map((crumb) => (
+                <li key={crumb.name}>
+                  {crumb.href ? <Link href={crumb.href}>{crumb.name}</Link> : crumb.name}
+                </li>
+              ))}
+              <li aria-current="page">{title}</li>
+            </ol>
+          </nav>
+        )}
         <p className={styles.eyebrow}>{eyebrow}</p>
         <h1 id="banner-title" className={styles.title}>
           {title}
         </h1>
         {description && <p className={styles.description}>{description}</p>}
+        {subcategories.length > 0 && (
+          <nav className={styles.subcategories} aria-label={`Shop ${title} by category`}>
+            <span className={styles.subcategoriesLabel}>Shop by category</span>
+            <ul>
+              {subcategories.map((category) => (
+                <li key={category.href}>
+                  <Link href={category.href}>{category.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
     </section>
   );
