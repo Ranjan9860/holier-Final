@@ -108,7 +108,7 @@ export default function CartPage() {
                       </div>
 
                       <div className={styles.productInfo}>
-                        <Link href={`/product/${item.productId}`}><h3>{item.title}</h3></Link>
+                        <Link href={`/product/${item.productId}`}><h3>{item.displayName}</h3></Link>
 
                         {item.selectedColor && (
                           <span>Color: {item.selectedColor}</span>

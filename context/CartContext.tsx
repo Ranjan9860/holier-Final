@@ -7,7 +7,7 @@ import { STORAGE_KEY } from "@/constants/storage-key";
 import type { Product } from "@/types/product";
 
 export type CartItem = {
-  id: string; productId: string; variantId?: string; title: string; images: string[];
+  id: string; productId: string; variantId?: string; title: string; displayName: string; images: string[];
   quantity: number; unitPrice: number; lineTotal: number; taxAmount: number;
   discountAmount: number; promotion?: unknown; stockStatus?: string; inStock: boolean;
   selectedSize?: string; selectedColor?: string;
@@ -15,7 +15,7 @@ export type CartItem = {
 type CartSummary = { subtotal: number; discountAmount: number; taxAmount: number; total: number; itemsCount: number; quantityTotal: number };
 type ApiCart = {
   id: string;
-  items: Array<{ id: string; product_id: string; product_name?: string; product_images?: unknown; variant_id?: string; variant_attribute_name?: unknown; variant_attribute_value?: unknown; quantity: number; unit_price_with_tax?: number; unit_price?: number; line_total?: number; tax_amount?: number; discount_amount_with_tax?: number; promotion?: unknown; stock_status?: string; in_stock?: boolean }>;
+  items: Array<{ id: string; product_id: string; product_name?: string; display_name?: string; variant_name?: string; product_images?: unknown; variant_id?: string; variant_attribute_name?: unknown; variant_attribute_value?: unknown; quantity: number; unit_price_with_tax?: number; unit_price?: number; line_total?: number; tax_amount?: number; discount_amount_with_tax?: number; promotion?: unknown; stock_status?: string; in_stock?: boolean }>;
   summary?: { subtotal?: number; discount_amount?: number; tax_amount?: number; total?: number; items_count?: number; quantity_total?: number };
 };
 type CartContextType = {
@@ -39,9 +39,11 @@ function mapCart(data: ApiCart) {
     const names = strings(item.variant_attribute_name).map((name) => name.toLowerCase());
     const values = strings(item.variant_attribute_value);
     const options = Object.fromEntries(names.map((name, index) => [name, values[index]]));
+    const displayName = item.display_name || item.variant_name || item.product_name || "Product";
     return {
       id: item.id, productId: item.product_id, variantId: item.variant_id,
       title: item.product_name || "Product",
+      displayName,
       images: strings(item.product_images).filter((image) => image.startsWith("/") || image.startsWith("http")),
       quantity: Number(item.quantity), unitPrice: Number(item.unit_price_with_tax ?? item.unit_price ?? 0),
       lineTotal: Number(item.line_total ?? 0), taxAmount: Number(item.tax_amount ?? 0),

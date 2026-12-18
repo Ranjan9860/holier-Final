@@ -30,6 +30,10 @@ type NavbarProps = {
   hasSale: boolean;
 };
 
+function containsPath(category: CategoryNode, pathname: string): boolean {
+  return category.children.some((child) => pathname === categoryPath(child) || containsPath(child, pathname));
+}
+
 function SideCategoryLinks({
   categories,
   pathname,
@@ -42,14 +46,15 @@ function SideCategoryLinks({
   return (
     <ul className={styles.sideCategoryList}>
       {categories.map((category) => {
-        const active = pathname === categoryPath(category);
+        const current = pathname === categoryPath(category);
+        const active = current || containsPath(category, pathname);
         return (
           <li key={category.id}>
             <Link
               href={categoryPath(category)}
               onClick={onNavigate}
               className={`${styles.sideCategoryLink} ${active ? styles.sideCategoryActive : ""}`}
-              aria-current={active ? "page" : undefined}
+              aria-current={current ? "page" : undefined}
             >
               <span>{category.category_name}</span>
             </Link>

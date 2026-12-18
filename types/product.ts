@@ -8,6 +8,7 @@ export type Review = {
 
 export type ProductVariant = {
   id: string;
+  displayName?: string;
   options: Record<string, string>;
   images: string[];
   price: number;
@@ -56,7 +57,6 @@ export type Product = {
   brand?: string;
   category?: string;
   description?: string;
-  updatedAt?: string;
 
   rating?: number;
   reviewsCount?: number;

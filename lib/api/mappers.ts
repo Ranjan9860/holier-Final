@@ -40,6 +40,7 @@ function mapVariant(variant: ApiVariant): ProductVariant {
 
   return {
     id: variant.id,
+    displayName: variant.display_name || undefined,
     options: Object.fromEntries(names.map((name, index) => [name.toLowerCase(), values[index]])),
     images: images(variant.images),
     price,
@@ -107,7 +108,6 @@ export function mapProduct(
     brand: api.product_brand_name,
     category: api.product_category_name,
     description: api.product_desc || "",
-    updatedAt: api.updated_at,
     rating: number(api.rating) || undefined,
     reviewsCount: number(api.reviews_count),
     reviews,

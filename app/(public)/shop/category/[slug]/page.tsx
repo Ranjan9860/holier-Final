@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 
 import Catalog from "../../../components/Catalog/Catalog";
 import CategoryBanner from "../../../components/Catalog/CategoryBanner";
-import { getCatalogFilters, getProductsForCategories, parseProductQuery } from "@/lib/api/products";
-import { categoryAncestors, categoryChildren, categoryDescendants, categoryPath, categorySlug } from "@/lib/catalog";
+import { getCatalogFilters, getProducts, parseProductQuery } from "@/lib/api/products";
+import { categoryAncestors, categoryChildren, categoryPath, categorySlug } from "@/lib/catalog";
 
 type Props = PageProps<"/shop/category/[slug]">;
 
@@ -24,16 +24,15 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   const ancestors = categoryAncestors(filters.categories, category.id);
   const children = categoryChildren(filters.categories, category.id);
-  const descendants = categoryDescendants(filters.categories, category.id);
   const breadcrumb = [
     { name: "Categories", href: "/categories" },
     ...ancestors.map((ancestor) => ({ name: ancestor.category_name, href: categoryPath(ancestor) })),
   ];
 
   const query = { ...parseProductQuery(rawQuery), category_id: category.id };
-  const categoryIds = [category.id, ...descendants.map((child) => child.id)];
-  const { products, meta } = await getProductsForCategories(categoryIds, {
+  const { products, meta } = await getProducts({
     ...query,
+    include_descendants: "1",
     per_page: String(CATALOG_PAGE_SIZE),
   });
 

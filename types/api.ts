@@ -52,6 +52,7 @@ export type ApiProduct = {
 
 export type ApiVariant = {
   id: string;
+  display_name?: string;
   attribute_name?: unknown;
   attribute_value?: unknown;
   images?: unknown;

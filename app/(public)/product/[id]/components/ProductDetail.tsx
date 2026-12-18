@@ -12,7 +12,7 @@ import { swatchBackground } from "@/lib/swatches";
 
 import styles from "./ProductDetail.module.css";
 
-import { Product } from "@/types/product";
+import { Product, type ProductVariant } from "@/types/product";
 import { formatPrice, formatPriceRange } from "@/lib/format";
 
 import { toast } from "react-toastify";
@@ -42,9 +42,24 @@ export default function ProductDetail({
     ...new Set(variants.flatMap((variant) => Object.keys(variant.options))),
   ];
 
+  const defaultVariant = variants.reduce<ProductVariant | undefined>(
+    (best, variant) => {
+      if (!best) return variant;
+      if (variant.price !== best.price) {
+        return variant.price < best.price ? variant : best;
+      }
+      const variantInStock = variant.stockStatus !== "out_of_stock";
+      const bestInStock = best.stockStatus !== "out_of_stock";
+      if (variantInStock !== bestInStock) return variantInStock ? variant : best;
+      return best;
+    },
+    undefined,
+  );
+
   const [selection, setSelection] = useState<Record<string, string>>(
     () =>
       variants.find((variant) => variant.id === initialVariantId)?.options ||
+      defaultVariant?.options ||
       {},
   );
   const [activeImage, setActiveImage] = useState(0);
@@ -157,7 +172,7 @@ export default function ProductDetail({
         productId: product.id,
         variantId: selectedVariant?.id,
         quantity,
-        title: product.title,
+        title: selectedVariant?.displayName || product.title,
         image,
         unitPrice: price,
         subtotal: basePriceExTax * quantity,

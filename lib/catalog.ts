@@ -139,6 +139,8 @@ export function visibleCategories(categories: ApiCategory[]): ApiCategory[] {
 export type ProductQuery = {
   q?: string;
   category_id?: string;
+  /** "1" also matches products in the category's sub-categories. */
+  include_descendants?: string;
   brand_id?: string;
   sort?: string;
   page?: string;

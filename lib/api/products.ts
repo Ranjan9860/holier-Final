@@ -26,6 +26,7 @@ export { parseProductQuery, type ProductQuery } from "@/lib/catalog";
 const backendKeys = [
   "q",
   "category_id",
+  "include_descendants",
   "brand_id",
   "sort",
   "page",
@@ -67,63 +68,6 @@ export async function getProducts(query: ProductQuery = {}) {
   };
   return {
     products: filtered.slice((page - 1) * perPage, page * perPage),
-    meta,
-  };
-}
-
-function sortProducts(products: Product[], sort?: string): Product[] {
-  if (!sort) return products;
-  const sorted = [...products];
-  if (sort === "ecommerce_selling_price") sorted.sort((a, b) => a.price - b.price);
-  else if (sort === "-ecommerce_selling_price") sorted.sort((a, b) => b.price - a.price);
-  else if (sort === "-created_at") sorted.sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""));
-  return sorted;
-}
-
-async function fetchAllCategoryProducts(categoryId: string, query: ProductQuery): Promise<Product[]> {
-  const products: Product[] = [];
-  for (let page = 1; ; page++) {
-    const response = await apiGet<ApiPage<ApiProduct>>(
-      productsPath({
-        q: query.q,
-        brand_id: query.brand_id,
-        sort: query.sort,
-        category_id: categoryId,
-        page: String(page),
-        per_page: String(MAX_PAGE_SIZE),
-      }),
-    );
-    products.push(...response.data.map((product) => mapProduct(product)));
-    if (response.data.length === 0 || page >= (response.meta?.last_page ?? page)) break;
-  }
-  return products;
-}
-
-/**
- * Products for a category and all of its descendants. The backend filters one exact category id,
- * so a parent category needs one request per branch and a local merge.
- */
-export async function getProductsForCategories(categoryIds: string[], query: ProductQuery = {}) {
-  const ids = [...new Set(categoryIds.filter(Boolean))];
-  if (ids.length <= 1) {
-    return getProducts({ ...query, category_id: ids[0] });
-  }
-
-  const merged = (await Promise.all(ids.map((id) => fetchAllCategoryProducts(id, query)))).flat();
-  const unique = [...new Map(merged.map((product) => [product.id, product])).values()];
-  const filtered = filterProducts(unique, query);
-  const sorted = sortProducts(filtered, query.sort);
-  const perPage = Number(query.per_page) || CATALOG_PAGE_SIZE;
-  const page = Math.max(1, Number(query.page) || 1);
-  const meta: ApiMeta = {
-    current_page: page,
-    last_page: Math.max(1, Math.ceil(sorted.length / perPage)),
-    per_page: perPage,
-    total: sorted.length,
-  };
-
-  return {
-    products: sorted.slice((page - 1) * perPage, page * perPage),
     meta,
   };
 }
